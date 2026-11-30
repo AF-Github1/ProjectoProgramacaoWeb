@@ -2,9 +2,60 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Enums\AdminPermission;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
-class Admin extends Model
+class Admin extends Authenticatable
 {
-    //
+    use HasFactory;
+    use Notifiable;
+
+    protected $table = 'admin';
+
+    protected $primaryKey = 'id_admin';
+
+    public $timestamps = false;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'permission',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'password' => 'hashed',
+            'permission' => AdminPermission::class,
+        ];
+    }
+
+    public function actions(): HasMany
+    {
+        return $this->hasMany(AdminActionHistory::class, 'id_admin', 'id_admin');
+    }
+
+    public function isFull(): bool
+    {
+        return $this->permission === AdminPermission::Full;
+    }
+
+    public function isPartial(): bool
+    {
+        return $this->permission === AdminPermission::Partial;
+    }
+
+    public function isReadOnly(): bool
+    {
+        return $this->permission === AdminPermission::ReadOnly;
+    }
 }

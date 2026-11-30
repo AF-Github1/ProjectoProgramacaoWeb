@@ -9,11 +9,21 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        //
+        $this->call([
+            TechnicianSeeder::class,
+            CategorySeeder::class,
+            LocationSeeder::class,
+            SpecificationSeeder::class,
+            EquipmentSeeder::class,
+            StatusRecordSeeder::class,
+            ClientSeeder::class,
+            RentalRecordSeeder::class,
+            EquipmentOrderSeeder::class,
+            OrderSeeder::class,
+            AdminSeeder::class,
+            AdminActionHistorySeeder::class,
+        ]);
     }
 }

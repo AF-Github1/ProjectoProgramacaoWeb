@@ -2,16 +2,23 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Admin;
+use App\Models\AdminActionHistory;
 use Illuminate\Database\Seeder;
 
 class AdminActionHistorySeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        //
+        $admins = Admin::all();
+        if ($admins->isEmpty()) {
+            return;
+        }
+
+        for ($i = 0; $i < 30; $i++) {
+            AdminActionHistory::factory()->create([
+                'id_admin' => $admins[$i % $admins->count()]->id_admin,
+            ]);
+        }
     }
 }

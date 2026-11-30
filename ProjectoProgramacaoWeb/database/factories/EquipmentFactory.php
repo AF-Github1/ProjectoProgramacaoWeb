@@ -2,7 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Models\Category;
 use App\Models\Equipment;
+use App\Models\Location;
+use App\Models\Specification;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -10,15 +13,19 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class EquipmentFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    protected $model = Equipment::class;
+
     public function definition(): array
     {
+        $faker = fake('pt_PT');
+
         return [
-            //
+            'pin' => $faker->unique()->numberBetween(10000000, 99999999),
+            'cat_code' => Specification::factory(),
+            'id_location' => Location::factory()->warehouse(),
+            'id_category' => Category::factory(),
+            'acquired_date' => $faker->dateTimeBetween('-6 years', '-1 month')->format('Y-m-d'),
+            'description' => $faker->optional(0.7)->sentence(),
         ];
     }
 }

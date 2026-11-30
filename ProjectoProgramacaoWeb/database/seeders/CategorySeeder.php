@@ -2,16 +2,19 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Category;
+use Database\Factories\CategoryFactory;
 use Illuminate\Database\Seeder;
 
 class CategorySeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        //
+        foreach (CategoryFactory::CATEGORIES as $name) {
+            Category::create([
+                'name' => $name,
+                'description' => 'Equipamentos profissionais da categoria '.mb_strtolower($name).' para construção civil e obras públicas.',
+            ]);
+        }
     }
 }

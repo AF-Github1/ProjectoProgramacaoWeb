@@ -2,16 +2,14 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Technician;
 use Illuminate\Database\Seeder;
 
 class TechnicianSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        //
+        Technician::factory()->count(7)->create();
+        Technician::factory()->unavailable()->count(1)->create();
     }
 }

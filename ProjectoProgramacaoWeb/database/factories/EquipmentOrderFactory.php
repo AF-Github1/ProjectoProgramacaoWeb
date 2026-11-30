@@ -2,7 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Models\Equipment;
 use App\Models\EquipmentOrder;
+use App\Models\RentalRecord;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -10,15 +12,13 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class EquipmentOrderFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    protected $model = EquipmentOrder::class;
+
     public function definition(): array
     {
         return [
-            //
+            'pin' => Equipment::factory(),
+            'id_record' => RentalRecord::factory(),
         ];
     }
 }
