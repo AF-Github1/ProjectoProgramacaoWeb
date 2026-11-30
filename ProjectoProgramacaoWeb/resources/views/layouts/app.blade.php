@@ -3,58 +3,34 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', config('app.name'))</title>
+    <title>@yield('title', config('app.name', 'Alugueres Construção Civil Lda.'))</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=space-grotesk:500,600,700|inter:400,500,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-neutral-50 text-neutral-900 antialiased">
-    @php
-        $currentAdmin = auth('admin')->user();
-        $currentClient = auth('client')->user();
-        $currentUser = $currentAdmin ?? $currentClient;
-    @endphp
+<body class="flex min-h-screen flex-col bg-surface-muted text-ink antialiased">
+    @include('partials.utility-bar')
+    @include('partials.header')
+    @include('partials.category-nav')
 
-    <header class="border-b border-neutral-200 bg-white">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-            <a href="{{ route('home') }}" class="text-lg font-semibold tracking-tight">
-                {{ config('app.name') }}
-            </a>
+    @if (auth('admin')->check())
+        @include('partials.admin-nav')
+    @endif
 
-            <nav class="flex items-center gap-4 text-sm">
-                @if ($currentUser)
-                    @if ($currentAdmin)
-                        <a href="{{ route('admin.dashboard') }}" class="font-medium hover:underline">
-                            Administração ({{ $currentAdmin->name }})
-                        </a>
-                    @else
-                        <a href="{{ route('client.dashboard') }}" class="font-medium hover:underline">
-                            {{ $currentClient->name }}
-                        </a>
-                    @endif
+    <main class="flex-1">
+        @include('partials.flash')
 
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" class="rounded border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100">
-                            Terminar sessão
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="font-medium hover:underline">Entrar</a>
-                    <a href="{{ route('register') }}" class="rounded bg-neutral-900 px-3 py-1.5 font-medium text-white hover:bg-neutral-800">
-                        Registar
-                    </a>
-                @endif
-            </nav>
-        </div>
-    </header>
-
-    <main class="mx-auto max-w-6xl px-4 py-8">
-        @if (request()->hasSession() && session('status'))
-            <div role="status" class="mb-6 rounded border border-neutral-300 bg-white px-4 py-3 text-sm">
-                {{ session('status') }}
-            </div>
+        @hasSection('full-width')
+            @yield('full-width')
         @endif
 
-        @yield('content')
+        @hasSection('content')
+            <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+                @yield('content')
+            </div>
+        @endif
     </main>
+
+    @include('partials.footer')
 </body>
 </html>

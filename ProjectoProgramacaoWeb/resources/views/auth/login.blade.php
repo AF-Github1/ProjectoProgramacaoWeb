@@ -1,69 +1,93 @@
 @extends('layouts.app')
 
-@section('title', 'Entrar — ' . config('app.name'))
+@section('title', 'Iniciar sessão — ' . config('app.name'))
 
 @section('content')
-    <div class="mx-auto max-w-md rounded border border-neutral-200 bg-white p-6">
-        <h1 class="text-xl font-bold">Iniciar sessão</h1>
-        <p class="mt-1 text-sm text-neutral-600">
-            Aceda com a sua conta de cliente ou administrador.
-        </p>
-
-        <form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-4">
-            @csrf
-
+    <div class="mx-auto max-w-4xl border border-stone-200 bg-surface shadow-sm md:grid md:grid-cols-12">
+        {{-- Brand Side Panel (desktop) --}}
+        <div class="hidden flex-col justify-between border-r-4 border-brand-500 bg-secondary p-8 text-white md:col-span-5 md:flex">
             <div>
-                <label for="email" class="block text-sm font-medium">E-mail</label>
-                <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value="{{ old('email') }}"
-                    required
-                    autofocus
-                    autocomplete="email"
-                    class="mt-1 block w-full rounded border border-neutral-300 px-3 py-2 text-sm"
-                >
-                @error('email')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <div class="flex h-12 w-12 items-center justify-center border border-stone-700 bg-secondary-soft" aria-hidden="true">
+                    <span class="h-4 w-4 bg-brand-500"></span>
+                </div>
+                <h2 class="mt-6 font-display text-2xl font-bold leading-tight text-white">
+                    Alugueres Construção Civil Lda.
+                </h2>
+                <p class="mt-3 text-sm text-stone-300">
+                    Gerencie reservas, prolongamentos, faturas e pedidos de assistência técnica num só lugar.
+                </p>
             </div>
 
-            <div>
-                <label for="password" class="block text-sm font-medium">Palavra-passe</label>
-                <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    class="mt-1 block w-full rounded border border-neutral-300 px-3 py-2 text-sm"
-                >
-                @error('password')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+            <div class="border-t border-secondary-soft pt-5 text-xs text-stone-400">
+                <p class="font-semibold uppercase tracking-wider text-brand-400">Acesso unificado</p>
+                <p class="mt-1">Clientes e administradores entram através do mesmo formulário.</p>
             </div>
+        </div>
 
-            <div class="flex items-center gap-2">
-                <input
-                    id="remember"
-                    name="remember"
-                    type="checkbox"
-                    value="1"
-                    @checked(old('remember'))
-                    class="rounded border-neutral-300"
-                >
-                <label for="remember" class="text-sm text-neutral-700">Manter sessão iniciada</label>
-            </div>
+        {{-- Login Form --}}
+        <div class="p-6 sm:p-8 md:col-span-7">
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Área reservada</p>
+            <h1 class="mt-1 font-display text-2xl font-bold text-ink">Iniciar sessão</h1>
+            <p class="mt-1 text-sm text-ink-muted">
+                Aceda com a sua conta de cliente ou administrador.
+            </p>
 
-            <button type="submit" class="w-full rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800">
-                Entrar
-            </button>
-        </form>
+            <form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-5">
+                @csrf
 
-        <p class="mt-4 text-center text-sm text-neutral-600">
-            Ainda não tem conta?
-            <a href="{{ route('register') }}" class="font-medium underline">Criar conta</a>
-        </p>
+                <div>
+                    <x-label for="email" required>E-mail</x-label>
+                    <x-input
+                        id="email"
+                        name="email"
+                        type="email"
+                        :value="old('email')"
+                        :has-error="$errors->has('email')"
+                        required
+                        autofocus
+                        autocomplete="email"
+                        class="mt-1.5"
+                    />
+                    <x-field-error name="email" />
+                </div>
+
+                <div>
+                    <x-label for="password" required>Palavra-passe</x-label>
+                    <x-input
+                        id="password"
+                        name="password"
+                        type="password"
+                        :has-error="$errors->has('password')"
+                        required
+                        autocomplete="current-password"
+                        class="mt-1.5"
+                    />
+                    <x-field-error name="password" />
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <input
+                        id="remember"
+                        name="remember"
+                        type="checkbox"
+                        value="1"
+                        @checked(old('remember'))
+                        class="h-4 w-4 border-stone-300 text-brand-500 focus:ring-brand-500"
+                    >
+                    <label for="remember" class="text-sm text-ink-muted">Manter sessão iniciada</label>
+                </div>
+
+                <x-button type="submit" variant="primary" size="lg" class="w-full">
+                    Entrar
+                </x-button>
+            </form>
+
+            <p class="mt-6 border-t border-stone-200 pt-5 text-center text-sm text-ink-muted">
+                Ainda não tem conta?
+                <a href="{{ route('register') }}" class="font-semibold text-ink underline decoration-brand-500 decoration-2 underline-offset-4 hover:text-brand-700">
+                    Criar conta de cliente
+                </a>
+            </p>
+        </div>
     </div>
 @endsection

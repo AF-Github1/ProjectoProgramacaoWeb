@@ -109,4 +109,96 @@ class AvailabilityService
             default => $status,
         };
     }
+
+    /**
+     * Return upcoming blocking rentals and status records from today onward.
+     * Never exposes client identifiers or personal data.
+     *
+     * @return Collection<int, array{type: string, label: string, start: CarbonInterface, end: ?CarbonInterface}>
+     */
+    public function upcomingUnavailablePeriods(Equipment $equipment): Collection
+    {
+        $today = now()->startOfDay();
+
+        $rentalPeriods = RentalRecord::query()
+            ->blocking()
+            ->whereDate('max_return_date', '>=', $today->toDateString())
+            ->whereHas('equipment', fn ($q) => $q->where('equipment.pin', $equipment->pin))
+            ->orderBy('rental_date')
+            ->get(['id_record', 'rental_date', 'max_return_date'])
+            ->map(fn (RentalRecord $rental): array => [
+                'type' => 'rental',
+                'label' => 'Reservado / Alugado',
+                'start' => $rental->rental_date,
+                'end' => $rental->max_return_date,
+            ]);
+
+        $statusPeriods = StatusRecord::query()
+            ->where('pin', $equipment->pin)
+            ->where(function ($q) use ($today): void {
+                $q->whereNull('end_date')
+                    ->orWhere('end_date', '>=', $today->toDateTimeString());
+            })
+            ->orderBy('start_date')
+            ->get(['id_status_record', 'start_date', 'end_date'])
+            ->map(fn (StatusRecord $record): array => [
+                'type' => 'maintenance',
+                'label' => 'Manutenção / Indisponível',
+                'start' => $record->start_date,
+                'end' => $record->end_date,
+            ]);
+
+        return $rentalPeriods
+            ->concat($statusPeriods)
+            ->sortBy(fn (array $period): int => $period['start']->getTimestamp())
+            ->values();
+    }
+
+    /**
+     * Find the earliest start date of any blocking rental or status record overlapping [$from, $until].
+     *
+     * @param  iterable<Equipment>  $equipment
+     */
+    public function firstConflictDate(
+        iterable $equipment,
+        CarbonInterface $from,
+        CarbonInterface $until,
+        ?int $ignoreRecordId = null,
+    ): ?CarbonInterface {
+        $pins = [];
+        foreach ($equipment as $unit) {
+            $pins[] = (int) $unit->pin;
+        }
+
+        if ($pins === []) {
+            return null;
+        }
+
+        $earliestRental = RentalRecord::query()
+            ->blocking()
+            ->overlapping($from, $until)
+            ->when($ignoreRecordId !== null, fn ($q) => $q->where('rental_record.id_record', '!=', $ignoreRecordId))
+            ->whereHas('equipment', fn ($q) => $q->whereIn('equipment.pin', $pins))
+            ->orderBy('rental_date')
+            ->first(['rental_date']);
+
+        $earliestStatus = StatusRecord::query()
+            ->whereIn('pin', $pins)
+            ->activeBetween($from->copy()->startOfDay(), $until->copy()->endOfDay())
+            ->orderBy('start_date')
+            ->first(['start_date']);
+
+        $candidates = array_filter([
+            $earliestRental?->rental_date,
+            $earliestStatus?->start_date,
+        ]);
+
+        if ($candidates === []) {
+            return null;
+        }
+
+        usort($candidates, fn (CarbonInterface $a, CarbonInterface $b): int => $a->getTimestamp() <=> $b->getTimestamp());
+
+        return $candidates[0];
+    }
 }
