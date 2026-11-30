@@ -22,9 +22,6 @@ abstract class RentalState
 
     abstract public function badgeColor(): string;
 
-    /**
-     * @return list<string>
-     */
     abstract public function allowedActions(): array;
 
     public function can(string $action): bool

@@ -12,9 +12,6 @@ class TechnicianRequest extends FormRequest
         return true;
     }
 
-    /**
-     * @return array<string, array<int, mixed>>
-     */
     public function rules(): array
     {
         $municipalities = array_keys(config('rentals.municipalities', []));
@@ -32,9 +29,6 @@ class TechnicianRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array{0: float, 1: float}
-     */
     public function coordinates(): array
     {
         if ($this->filled('latitude') && $this->filled('longitude')) {
@@ -47,9 +41,6 @@ class TechnicianRequest extends FormRequest
         return [(float) $coords[0], (float) $coords[1]];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

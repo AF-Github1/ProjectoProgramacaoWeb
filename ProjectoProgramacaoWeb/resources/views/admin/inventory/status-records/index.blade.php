@@ -15,11 +15,11 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <form method="GET" action="{{ route('admin.status-records.index') }}" class="flex gap-2">
-                <x-input name="q" type="search" value="{{ $q }}" placeholder="PIN, estado ou motivo..." class="w-56" />
-                <x-button type="submit" variant="secondary" size="sm">Pesquisar</x-button>
+                <input name="q" type="search" value="{{ $q }}" placeholder="PIN, estado ou motivo..." class="input w-56">
+                <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
             </form>
             @can('admin.manage-inventory')
-                <x-button :href="route('admin.status-records.create')" variant="primary" size="sm">+ Nova indisponibilidade</x-button>
+                <a href="{{ route('admin.status-records.create') }}" class="btn btn-primary btn-sm">+ Nova indisponibilidade</a>
             @endcan
         </div>
     </div>
@@ -50,10 +50,10 @@
                     <td class="px-4 py-3 text-xs text-ink-muted">{{ $record->reason ?? '—' }}</td>
                     <td class="whitespace-nowrap px-4 py-3 text-right">
                         <div class="inline-flex items-center gap-2">
-                            <x-button :href="route('admin.status-records.show', $record)" variant="secondary" size="sm">Ver</x-button>
+                            <a href="{{ route('admin.status-records.show', $record) }}" class="btn btn-secondary btn-sm">Ver</a>
                             @can('admin.manage-inventory')
-                                <x-button :href="route('admin.status-records.edit', $record)" variant="ghost" size="sm">Editar</x-button>
-                                <x-button type="button" variant="danger" size="sm" data-modal-open="del-sr-{{ $record->id_status_record }}">Eliminar</x-button>
+                                <a href="{{ route('admin.status-records.edit', $record) }}" class="btn btn-ghost btn-sm">Editar</a>
+                                <button type="button" data-modal-open="del-sr-{{ $record->id_status_record }}" class="btn btn-danger btn-sm">Eliminar</button>
                             @endcan
                         </div>
                     </td>

@@ -6,7 +6,7 @@
         <h1 class="font-display text-3xl font-bold text-ink">{{ $location->name ?? $location->address }}</h1>
         @if ($location->type !== 'worksite')
             @can('admin.manage-inventory')
-                <x-button :href="route('admin.locations.edit', $location)" variant="primary" size="sm">Editar</x-button>
+                <a href="{{ route('admin.locations.edit', $location) }}" class="btn btn-primary btn-sm">Editar</a>
             @endcan
         @endif
     </div>

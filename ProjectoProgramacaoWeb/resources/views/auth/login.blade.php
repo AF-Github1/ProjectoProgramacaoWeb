@@ -36,33 +36,31 @@
                 @csrf
 
                 <div>
-                    <x-label for="email" required>E-mail</x-label>
-                    <x-input
+                    <label for="email" class="form-label">E-mail <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                    <input
                         id="email"
                         name="email"
                         type="email"
-                        :value="old('email')"
-                        :has-error="$errors->has('email')"
+                        value="{{ old('email') }}"
                         required
                         autofocus
                         autocomplete="email"
-                        class="mt-1.5"
-                    />
-                    <x-field-error name="email" />
+                        class="input mt-1.5 @error('email') input-error @enderror"
+                    >
+                    @error('email')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
-                    <x-label for="password" required>Palavra-passe</x-label>
-                    <x-input
+                    <label for="password" class="form-label">Palavra-passe <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                    <input
                         id="password"
                         name="password"
                         type="password"
-                        :has-error="$errors->has('password')"
                         required
                         autocomplete="current-password"
-                        class="mt-1.5"
-                    />
-                    <x-field-error name="password" />
+                        class="input mt-1.5 @error('password') input-error @enderror"
+                    >
+                    @error('password')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="flex items-center gap-2">
@@ -77,9 +75,9 @@
                     <label for="remember" class="text-sm text-ink-muted">Manter sessão iniciada</label>
                 </div>
 
-                <x-button type="submit" variant="primary" size="lg" class="w-full">
+                <button type="submit" class="btn btn-primary btn-lg w-full">
                     Entrar
-                </x-button>
+                </button>
             </form>
 
             <p class="mt-6 border-t border-stone-200 pt-5 text-center text-sm text-ink-muted">

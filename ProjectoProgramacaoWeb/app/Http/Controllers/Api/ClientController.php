@@ -5,19 +5,19 @@ namespace App\Http\Controllers\Api;
 use App\Enums\RentalStatus;
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\AdminClientUpdateRequest;
 use App\Http\Resources\ClientResource;
 use App\Models\Client;
 use App\Services\AdminActionLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class ClientController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(Request $request): AnonymousResourceCollection
@@ -63,9 +63,24 @@ class ClientController extends Controller
             ->setStatusCode(201);
     }
 
-    public function update(AdminClientUpdateRequest $request, Client $client): ClientResource
+    public function update(Request $request, Client $client): ClientResource
     {
-        $updated = Rentals::updateClient($client, $request->validated(), $request->user());
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('client', 'email')->ignore($client->id_user, 'id_user'),
+                'unique:admin,email',
+            ],
+            'phone' => ['required', 'string', 'max:30'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'password' => ['nullable', 'string', 'confirmed', Password::defaults()],
+        ]);
+
+        $updated = Rentals::updateClient($client, $validated, $request->user());
 
         return new ClientResource($updated);
     }

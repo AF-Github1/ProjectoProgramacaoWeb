@@ -10,8 +10,8 @@
                 @method('PUT')
                 @include('admin.inventory.locations._form')
                 <div class="flex justify-between border-t border-stone-200 pt-5">
-                    <x-button :href="route('admin.locations.index')" variant="ghost">Cancelar</x-button>
-                    <x-button type="submit" variant="primary">Guardar alterações</x-button>
+                    <a href="{{ route('admin.locations.index') }}" class="btn btn-ghost">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar alterações</button>
                 </div>
             </form>
         </x-card>

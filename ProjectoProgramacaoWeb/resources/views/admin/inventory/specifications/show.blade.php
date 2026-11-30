@@ -11,7 +11,7 @@
     <div class="mb-6 flex items-center justify-between border-b border-stone-200 pb-4">
         <h1 class="font-display text-3xl font-bold text-ink">{{ $specification->name }} · {{ $specification->brand }}</h1>
         @can('admin.manage-inventory')
-            <x-button :href="route('admin.specifications.edit', $specification)" variant="primary" size="sm">Editar</x-button>
+            <a href="{{ route('admin.specifications.edit', $specification) }}" class="btn btn-primary btn-sm">Editar</a>
         @endcan
     </div>
     <x-card>

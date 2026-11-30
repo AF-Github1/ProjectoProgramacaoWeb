@@ -33,14 +33,12 @@ class Admin extends Authenticatable
         'remember_token',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'password' => 'hashed',
-            'permission' => AdminPermission::class,
-        ];
-    }
+    protected $casts = [
+        'password' => 'hashed',
+        'permission' => AdminPermission::class,
+    ];
 
+    // Registo de ações administrativas efetuadas por este administrador
     public function actions(): HasMany
     {
         return $this->hasMany(AdminActionHistory::class, 'id_admin', 'id_admin');

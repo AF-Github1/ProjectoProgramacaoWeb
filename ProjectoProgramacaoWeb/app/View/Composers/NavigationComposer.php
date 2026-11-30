@@ -10,9 +10,12 @@ use Illuminate\View\View;
 
 class NavigationComposer
 {
-    public function __construct(
-        private readonly CartService $cart,
-    ) {}
+    private CartService $cart;
+
+    public function __construct(CartService $cart)
+    {
+        $this->cart = $cart;
+    }
 
     public function compose(View $view): void
     {

@@ -21,9 +21,9 @@
             <form method="POST" action="{{ route('cart.clear') }}">
                 @csrf
                 @method('DELETE')
-                <x-button type="submit" variant="ghost" size="sm">
+                <button type="submit" class="btn btn-ghost btn-sm">
                     Limpar carrinho
-                </x-button>
+                </button>
             </form>
         @endif
     </div>
@@ -34,9 +34,9 @@
             description="Explore o nosso catálogo e adicione os equipamentos de construção necessários para a sua obra."
         >
             <x-slot:action>
-                <x-button :href="route('catalog.index')" variant="primary" size="lg">
+                <a href="{{ route('catalog.index') }}" class="btn btn-primary btn-lg">
                     Explorar catálogo
-                </x-button>
+                </a>
             </x-slot:action>
         </x-empty-state>
     @else
@@ -89,9 +89,9 @@
                             <form method="POST" action="{{ route('cart.remove', $unit) }}">
                                 @csrf
                                 @method('DELETE')
-                                <x-button type="submit" variant="ghost" size="sm">
+                                <button type="submit" class="btn btn-ghost btn-sm">
                                     Remover
-                                </x-button>
+                                </button>
                             </form>
                         </div>
                     </article>
@@ -137,9 +137,9 @@
                     </p>
 
                     <div class="mt-6">
-                        <x-button :href="route('checkout.create')" variant="primary" size="lg" class="w-full">
+                        <a href="{{ route('checkout.create') }}" class="btn btn-primary btn-lg w-full">
                             Avançar para checkout
-                        </x-button>
+                        </a>
                     </div>
                 </x-card>
             </aside>

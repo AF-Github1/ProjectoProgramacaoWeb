@@ -36,9 +36,6 @@ class RentalManager
         private PricingCalculator $pricing,
     ) {}
 
-    /**
-     * @param  list<int>  $pins
-     */
     public function quote(
         Client $client,
         array $pins,
@@ -49,9 +46,6 @@ class RentalManager
         return $this->buildDraft($client, $pins, $from, $until, $destination, null)->quote;
     }
 
-    /**
-     * @param  list<int>  $pins
-     */
     public function create(
         Client $client,
         array $pins,
@@ -126,9 +120,6 @@ class RentalManager
         );
     }
 
-    /**
-     * @param  array<string, mixed>  $changes
-     */
     public function forceUpdate(
         RentalRecord $rental,
         array $changes,
@@ -141,9 +132,6 @@ class RentalManager
         );
     }
 
-    /**
-     * @param  array<string, mixed>  $changes
-     */
     public function updateClient(Client $client, array $changes, Admin $by): Client
     {
         return $this->invoker->run(
@@ -152,9 +140,6 @@ class RentalManager
         );
     }
 
-    /**
-     * @param  list<int>|null  $technicianIds
-     */
     public function resolveOrder(
         Order $order,
         string $status,
@@ -179,9 +164,6 @@ class RentalManager
         return $this->availability->isAvailable($equipment, $fromDate, $untilDate, $ignoreRecordId);
     }
 
-    /**
-     * @param  list<int>  $pins
-     */
     private function buildDraft(
         Client $client,
         array $pins,

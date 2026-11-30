@@ -6,12 +6,12 @@ use App\Enums\RentalStatus;
 use App\Exceptions\InvalidRentalTransition;
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\ForceUpdateRentalRequest;
 use App\Models\Client;
 use App\Models\RentalRecord;
 use App\Services\PricingCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class RentalController extends Controller
@@ -162,9 +162,32 @@ class RentalController extends Controller
         ]);
     }
 
-    public function update(ForceUpdateRentalRequest $request, RentalRecord $rental): RedirectResponse
+    public function update(Request $request, RentalRecord $rental): RedirectResponse
     {
-        $validated = $request->validated();
+        $statuses = array_map(fn (RentalStatus $s) => $s->value, RentalStatus::cases());
+
+        $validated = $request->validate([
+            'rental_date' => ['required', 'date'],
+            'max_return_date' => ['required', 'date', 'after_or_equal:rental_date'],
+            'return_date' => ['nullable', 'date'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'order_status' => ['required', 'string', Rule::in($statuses)],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'reason' => ['required', 'string', 'min:3', 'max:500'],
+        ], [
+            'reason.required' => 'É obrigatório indicar o motivo da alteração forçada.',
+            'reason.min' => 'O motivo deve ter pelo menos 3 caracteres.',
+            'max_return_date.after_or_equal' => 'A data prevista de devolução deve ser igual ou posterior à data de início.',
+        ], [
+            'rental_date' => 'data de início',
+            'max_return_date' => 'data prevista de devolução',
+            'return_date' => 'data efetiva de devolução',
+            'price' => 'preço',
+            'order_status' => 'estado',
+            'description' => 'descrição',
+            'reason' => 'motivo',
+        ]);
+
         $reason = (string) $validated['reason'];
         unset($validated['reason']);
 

@@ -31,14 +31,11 @@ class Specification extends Model
         'time_price',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'cat_code' => 'integer',
-            'weight' => 'decimal:2',
-            'time_price' => 'decimal:2',
-        ];
-    }
+    protected $casts = [
+        'cat_code' => 'integer',
+        'weight' => 'decimal:2',
+        'time_price' => 'decimal:2',
+    ];
 
     public function equipment(): HasMany
     {

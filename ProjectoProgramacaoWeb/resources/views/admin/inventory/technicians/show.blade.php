@@ -8,7 +8,7 @@
             <p class="mt-1 text-sm text-ink-muted">{{ $technician->phone }} · {{ $technician->baseLocation?->address ?? 'Sem base definida' }}</p>
         </div>
         @can('admin.manage-inventory')
-            <x-button :href="route('admin.technicians.edit', $technician)" variant="primary" size="sm">Editar</x-button>
+            <a href="{{ route('admin.technicians.edit', $technician) }}" class="btn btn-primary btn-sm">Editar</a>
         @endcan
     </div>
 
@@ -33,7 +33,7 @@
                     <td class="px-4 py-3 font-mono text-xs">#{{ $order->id_record }}</td>
                     <td class="px-4 py-3"><x-badge :status="$order->status" /></td>
                     <td class="px-4 py-3 text-right">
-                        <x-button :href="route('admin.orders.show', $order)" variant="secondary" size="sm">Ver</x-button>
+                        <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">Ver</a>
                     </td>
                 </tr>
             @endforeach

@@ -22,13 +22,11 @@ class AdminActionHistory extends Model
         'action_date',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'action_date' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'action_date' => 'datetime',
+    ];
 
+    // Ação pertence a um administrador
     public function admin(): BelongsTo
     {
         return $this->belongsTo(Admin::class, 'id_admin', 'id_admin');

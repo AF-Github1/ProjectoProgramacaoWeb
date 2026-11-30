@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\RentalStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\EquipmentRequest;
 use App\Models\Category;
 use App\Models\Equipment;
 use App\Models\Location;
@@ -13,12 +12,13 @@ use App\Services\AdminActionLogger;
 use App\Services\AvailabilityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class EquipmentController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(Request $request, AvailabilityService $availability): View
@@ -62,9 +62,10 @@ class EquipmentController extends Controller
         ]);
     }
 
-    public function store(EquipmentRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $equipment = Equipment::create($request->validated());
+        $validated = $this->validateEquipment($request, true);
+        $equipment = Equipment::create($validated);
 
         $this->logger->log(
             $request->user('admin'),
@@ -109,9 +110,9 @@ class EquipmentController extends Controller
         ]);
     }
 
-    public function update(EquipmentRequest $request, Equipment $equipment): RedirectResponse
+    public function update(Request $request, Equipment $equipment): RedirectResponse
     {
-        $equipment->update($request->validated());
+        $equipment->update($this->validateEquipment($request, false));
 
         $this->logger->log(
             $request->user('admin'),
@@ -150,5 +151,33 @@ class EquipmentController extends Controller
         return redirect()
             ->route('admin.equipment.index')
             ->with('success', "Equipamento PIN #{$pin} eliminado com sucesso.");
+    }
+
+    private function validateEquipment(Request $request, bool $isCreate): array
+    {
+        $rules = [
+            'cat_code' => ['required', 'integer', 'exists:specification,cat_code'],
+            'id_category' => ['required', 'integer', 'exists:category,id_category'],
+            'id_location' => [
+                'required',
+                'integer',
+                Rule::exists('location', 'id_location')->where('type', 'warehouse'),
+            ],
+            'acquired_date' => ['required', 'date'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ];
+
+        if ($isCreate) {
+            $rules['pin'] = ['required', 'integer', 'min:1', 'unique:equipment,pin'];
+        }
+
+        return $request->validate($rules, [
+            'pin.required' => 'Indique o número PIN único do equipamento.',
+            'pin.unique' => 'Já existe um equipamento registado com este PIN.',
+            'cat_code.exists' => 'A especificação selecionada não existe.',
+            'id_category.exists' => 'A categoria selecionada não existe.',
+            'id_location.exists' => 'O local selecionado deve ser um armazém válido.',
+            'acquired_date.required' => 'Indique a data de aquisição.',
+        ]);
     }
 }

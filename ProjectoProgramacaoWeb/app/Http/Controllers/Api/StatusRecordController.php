@@ -3,18 +3,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\StatusRecordRequest;
 use App\Http\Resources\StatusRecordResource;
 use App\Models\StatusRecord;
 use App\Services\AdminActionLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 
 class StatusRecordController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(): AnonymousResourceCollection
@@ -31,9 +31,9 @@ class StatusRecordController extends Controller
         return new StatusRecordResource($statusRecord->load('equipment.specification'));
     }
 
-    public function store(StatusRecordRequest $request): JsonResponse
+    public function store(Request $request): JsonResponse
     {
-        $record = StatusRecord::create($request->validated());
+        $record = StatusRecord::create($this->validateStatusRecord($request));
 
         $this->logger->log(
             $request->user(),
@@ -45,9 +45,9 @@ class StatusRecordController extends Controller
             ->setStatusCode(201);
     }
 
-    public function update(StatusRecordRequest $request, StatusRecord $statusRecord): StatusRecordResource
+    public function update(Request $request, StatusRecord $statusRecord): StatusRecordResource
     {
-        $statusRecord->update($request->validated());
+        $statusRecord->update($this->validateStatusRecord($request));
 
         $this->logger->log(
             $request->user(),
@@ -68,5 +68,16 @@ class StatusRecordController extends Controller
         );
 
         return response()->json(['message' => 'Registo de indisponibilidade eliminado com sucesso.']);
+    }
+
+    private function validateStatusRecord(Request $request): array
+    {
+        return $request->validate([
+            'pin' => ['required', 'integer', 'exists:equipment,pin'],
+            'status' => ['required', 'string', Rule::in(array_keys(StatusRecord::STATUSES))],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ]);
     }
 }

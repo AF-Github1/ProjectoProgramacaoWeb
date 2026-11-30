@@ -4,20 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\ResolveOrderRequest;
 use App\Models\Admin;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Technician;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class OrderController extends Controller
 {
     public function index(Request $request): View
     {
-        /** @var Admin $admin */
         $admin = $request->user('admin');
 
         $type = $request->query('type');
@@ -111,9 +110,17 @@ class OrderController extends Controller
         ]);
     }
 
-    public function update(ResolveOrderRequest $request, Order $order): RedirectResponse
+    public function update(Request $request, Order $order): RedirectResponse
     {
-        $validated = $request->validated();
+        $validated = $request->validate([
+            'status' => ['required', 'string', Rule::in(['pending', 'approved', 'completed', 'rejected'])],
+            'technicians' => ['nullable', 'array'],
+            'technicians.*' => ['integer', 'exists:technician,id_technician'],
+        ], [], [
+            'status' => 'estado do pedido',
+            'technicians' => 'técnicos atribuídos',
+        ]);
+
         $technicianIds = $order->type === 'support'
             ? array_map('intval', $validated['technicians'] ?? [])
             : null;

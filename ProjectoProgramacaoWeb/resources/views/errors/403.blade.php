@@ -10,9 +10,9 @@
             {{ $exception->getMessage() ?: 'Não tem permissão para aceder a esta página.' }}
         </p>
         <div class="mt-6">
-            <x-button :href="route('home')" variant="primary">
+            <a href="{{ route('home') }}" class="btn btn-primary">
                 Voltar à página inicial
-            </x-button>
+            </a>
         </div>
     </x-card>
 @endsection

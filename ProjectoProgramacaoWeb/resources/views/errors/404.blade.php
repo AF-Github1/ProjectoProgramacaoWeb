@@ -10,9 +10,9 @@
             A página que procura não existe ou foi movida.
         </p>
         <div class="mt-6">
-            <x-button :href="route('home')" variant="primary">
+            <a href="{{ route('home') }}" class="btn btn-primary">
                 Voltar à página inicial
-            </x-button>
+            </a>
         </div>
     </x-card>
 @endsection

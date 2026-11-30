@@ -15,17 +15,17 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <form method="GET" action="{{ route('admin.locations.index') }}" class="flex flex-wrap gap-2">
-                <x-input name="q" type="search" value="{{ $q }}" placeholder="Nome ou morada..." class="w-48" />
-                <x-select name="type" class="w-40">
+                <input name="q" type="search" value="{{ $q }}" placeholder="Nome ou morada..." class="input w-48">
+                <select name="type" class="input w-40">
                     <option value="">Todos os tipos</option>
                     <option value="warehouse" @selected($type === 'warehouse')>Armazém</option>
                     <option value="technician" @selected($type === 'technician')>Base técnica</option>
                     <option value="worksite" @selected($type === 'worksite')>Obra (cliente)</option>
-                </x-select>
-                <x-button type="submit" variant="secondary" size="sm">Filtrar</x-button>
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Filtrar</button>
             </form>
             @can('admin.manage-inventory')
-                <x-button :href="route('admin.locations.create')" variant="primary" size="sm">+ Novo local</x-button>
+                <a href="{{ route('admin.locations.create') }}" class="btn btn-primary btn-sm">+ Novo local</a>
             @endcan
         </div>
     </div>
@@ -62,11 +62,11 @@
                     <td class="px-4 py-3 text-right font-semibold">{{ $loc->equipment_count }}</td>
                     <td class="whitespace-nowrap px-4 py-3 text-right">
                         <div class="inline-flex items-center gap-2">
-                            <x-button :href="route('admin.locations.show', $loc)" variant="secondary" size="sm">Ver</x-button>
+                            <a href="{{ route('admin.locations.show', $loc) }}" class="btn btn-secondary btn-sm">Ver</a>
                             @if ($loc->type !== 'worksite')
                                 @can('admin.manage-inventory')
-                                    <x-button :href="route('admin.locations.edit', $loc)" variant="ghost" size="sm">Editar</x-button>
-                                    <x-button type="button" variant="danger" size="sm" data-modal-open="del-loc-{{ $loc->id_location }}">Eliminar</x-button>
+                                    <a href="{{ route('admin.locations.edit', $loc) }}" class="btn btn-ghost btn-sm">Editar</a>
+                                    <button type="button" data-modal-open="del-loc-{{ $loc->id_location }}" class="btn btn-danger btn-sm">Eliminar</button>
                                 @endcan
                             @endif
                         </div>

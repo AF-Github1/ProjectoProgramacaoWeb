@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 class TicketController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function claimOrder(Request $request, Order $order): RedirectResponse

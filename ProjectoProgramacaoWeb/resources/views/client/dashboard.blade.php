@@ -25,18 +25,18 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <x-button :href="route('catalog.index')" variant="primary" size="sm">
+            <a href="{{ route('catalog.index') }}" class="btn btn-primary btn-sm">
                 Catálogo
-            </x-button>
-            <x-button :href="route('client.rentals.index')" variant="secondary" size="sm">
+            </a>
+            <a href="{{ route('client.rentals.index') }}" class="btn btn-secondary btn-sm">
                 Os meus alugueres
-            </x-button>
-            <x-button :href="route('client.worksites.index')" variant="ghost" size="sm">
+            </a>
+            <a href="{{ route('client.worksites.index') }}" class="btn btn-ghost btn-sm">
                 As minhas obras
-            </x-button>
-            <x-button :href="route('client.profile.edit')" variant="ghost" size="sm">
+            </a>
+            <a href="{{ route('client.profile.edit') }}" class="btn btn-ghost btn-sm">
                 Perfil
-            </x-button>
+            </a>
         </div>
     </div>
 
@@ -159,9 +159,9 @@
                 description="Quando reservar equipamentos, verá aqui a lista completa das suas unidades alugadas, datas e custos."
             >
                 <x-slot:action>
-                    <x-button :href="route('catalog.index')" variant="primary">
+                    <a href="{{ route('catalog.index') }}" class="btn btn-primary">
                         Explorar catálogo
-                    </x-button>
+                    </a>
                 </x-slot:action>
             </x-empty-state>
         @else

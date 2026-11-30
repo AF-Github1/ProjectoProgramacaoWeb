@@ -30,117 +30,110 @@
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <x-label for="force-rental-date" :required="true">Data de início</x-label>
-                        <x-input
+                        <label for="force-rental-date" class="form-label">Data de início <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <input
                             id="force-rental-date"
                             name="rental_date"
                             type="date"
                             value="{{ old('rental_date', $rental->rental_date?->toDateString()) }}"
-                            :has-error="$errors->has('rental_date')"
                             required
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="rental_date" />
+                            class="input mt-1.5 @error('rental_date') input-error @enderror"
+                        >
+                        @error('rental_date')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <x-label for="force-max-return-date" :required="true">Data prevista de devolução</x-label>
-                        <x-input
+                        <label for="force-max-return-date" class="form-label">Data prevista de devolução <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <input
                             id="force-max-return-date"
                             name="max_return_date"
                             type="date"
                             value="{{ old('max_return_date', $rental->max_return_date?->toDateString()) }}"
-                            :has-error="$errors->has('max_return_date')"
                             required
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="max_return_date" />
+                            class="input mt-1.5 @error('max_return_date') input-error @enderror"
+                        >
+                        @error('max_return_date')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <div>
-                        <x-label for="force-return-date">Data efetiva de devolução</x-label>
-                        <x-input
+                        <label for="force-return-date" class="form-label">Data efetiva de devolução</label>
+                        <input
                             id="force-return-date"
                             name="return_date"
                             type="date"
                             value="{{ old('return_date', $rental->return_date?->toDateString()) }}"
-                            :has-error="$errors->has('return_date')"
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="return_date" />
+                            class="input mt-1.5 @error('return_date') input-error @enderror"
+                        >
+                        @error('return_date')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <x-label for="force-price" :required="true">Preço (€)</x-label>
-                        <x-input
+                        <label for="force-price" class="form-label">Preço (€) <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <input
                             id="force-price"
                             name="price"
                             type="number"
                             step="0.01"
                             min="0"
                             value="{{ old('price', $rental->price) }}"
-                            :has-error="$errors->has('price')"
                             required
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="price" />
+                            class="input mt-1.5 @error('price') input-error @enderror"
+                        >
+                        @error('price')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <x-label for="force-status" :required="true">Estado</x-label>
-                        <x-select
+                        <label for="force-status" class="form-label">Estado <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <select
                             id="force-status"
                             name="order_status"
-                            :has-error="$errors->has('order_status')"
                             required
-                            class="mt-1.5"
+                            class="input mt-1.5 @error('order_status') input-error @enderror"
                         >
                             @foreach ($statuses as $st)
                                 <option value="{{ $st->value }}" @selected(old('order_status', $rental->order_status->value) === $st->value)>
                                     {{ $st->label() }}
                                 </option>
                             @endforeach
-                        </x-select>
-                        <x-field-error name="order_status" />
+                        </select>
+                        @error('order_status')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
                 <div>
-                    <x-label for="force-description">Descrição / notas do contrato</x-label>
-                    <x-textarea
+                    <label for="force-description" class="form-label">Descrição / notas do contrato</label>
+                    <textarea
                         id="force-description"
                         name="description"
                         rows="3"
-                        :has-error="$errors->has('description')"
-                        class="mt-1.5"
-                    >{{ old('description', $rental->description) }}</x-textarea>
-                    <x-field-error name="description" />
+                        class="input mt-1.5 @error('description') input-error @enderror"
+                    >{{ old('description', $rental->description) }}</textarea>
+                    @error('description')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="border-t border-stone-200 pt-5">
-                    <x-label for="force-reason" :required="true">Motivo da alteração forçada</x-label>
-                    <x-textarea
+                    <label for="force-reason" class="form-label">Motivo da alteração forçada <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                    <textarea
                         id="force-reason"
                         name="reason"
                         rows="3"
                         placeholder="Indique o motivo obrigatório para o registo de auditoria..."
-                        :has-error="$errors->has('reason')"
                         required
-                        class="mt-1.5"
-                    >{{ old('reason') }}</x-textarea>
-                    <x-field-error name="reason" />
+                        class="input mt-1.5 @error('reason') input-error @enderror"
+                    >{{ old('reason') }}</textarea>
+                    @error('reason')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="flex items-center justify-between border-t border-stone-200 pt-5">
-                    <x-button :href="route('admin.rentals.show', $rental)" variant="ghost">
+                    <a href="{{ route('admin.rentals.show', $rental) }}" class="btn btn-ghost">
                         Cancelar
-                    </x-button>
+                    </a>
 
-                    <x-button type="submit" variant="danger" size="lg">
+                    <button type="submit" class="btn btn-danger btn-lg">
                         Aplicar alteração forçada
-                    </x-button>
+                    </button>
                 </div>
             </form>
         </x-card>

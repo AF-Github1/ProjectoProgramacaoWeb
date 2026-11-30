@@ -23,17 +23,17 @@
 
         <form method="GET" action="{{ route('admin.clients.index') }}" class="flex w-full gap-2 sm:w-auto">
             <label for="clients-search" class="sr-only">Pesquisar cliente</label>
-            <x-input
+            <input
                 id="clients-search"
                 name="q"
                 type="search"
                 value="{{ $search }}"
                 placeholder="Nome, e-mail ou telefone..."
-                class="w-full sm:w-72"
-            />
-            <x-button type="submit" variant="primary" size="sm">Pesquisar</x-button>
+                class="input w-full sm:w-72"
+            >
+            <button type="submit" class="btn btn-primary btn-sm">Pesquisar</button>
             @if (filled($search))
-                <x-button :href="route('admin.clients.index')" variant="ghost" size="sm">Limpar</x-button>
+                <a href="{{ route('admin.clients.index') }}" class="btn btn-ghost btn-sm">Limpar</a>
             @endif
         </form>
     </div>
@@ -95,9 +95,9 @@
                     </td>
                     <td class="whitespace-nowrap px-4 py-3 text-right">
                         <div class="inline-flex items-center gap-2">
-                            <x-button :href="route('admin.clients.show', $c)" variant="secondary" size="sm">Ver</x-button>
+                            <a href="{{ route('admin.clients.show', $c) }}" class="btn btn-secondary btn-sm">Ver</a>
                             @can('admin.force-edit-clients')
-                                <x-button :href="route('admin.clients.edit', $c)" variant="ghost" size="sm">Editar</x-button>
+                                <a href="{{ route('admin.clients.edit', $c) }}" class="btn btn-ghost btn-sm">Editar</a>
                             @endcan
                         </div>
                     </td>

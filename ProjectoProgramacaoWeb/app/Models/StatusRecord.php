@@ -13,6 +13,13 @@ class StatusRecord extends Model
 {
     use HasFactory;
 
+    public const STATUSES = [
+        'manutenção' => 'Manutenção',
+        'avaria' => 'Avaria',
+        'inspeção' => 'Inspeção',
+        'outro' => 'Outro',
+    ];
+
     protected $table = 'status_record';
 
     protected $primaryKey = 'id_status_record';
@@ -27,13 +34,10 @@ class StatusRecord extends Model
         'reason',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'start_date' => 'datetime',
-            'end_date' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'start_date' => 'datetime',
+        'end_date' => 'datetime',
+    ];
 
     public function equipment(): BelongsTo
     {

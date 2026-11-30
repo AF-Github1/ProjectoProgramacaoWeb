@@ -15,11 +15,11 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <form method="GET" action="{{ route('admin.technicians.index') }}" class="flex gap-2">
-                <x-input name="q" type="search" value="{{ $q }}" placeholder="Nome ou telefone..." class="w-56" />
-                <x-button type="submit" variant="secondary" size="sm">Pesquisar</x-button>
+                <input name="q" type="search" value="{{ $q }}" placeholder="Nome ou telefone..." class="input w-56">
+                <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
             </form>
             @can('admin.manage-inventory')
-                <x-button :href="route('admin.technicians.create')" variant="primary" size="sm">+ Novo técnico</x-button>
+                <a href="{{ route('admin.technicians.create') }}" class="btn btn-primary btn-sm">+ Novo técnico</a>
             @endcan
         </div>
     </div>
@@ -49,10 +49,10 @@
                     <td class="px-4 py-3 text-right font-semibold">{{ $tech->orders_count }}</td>
                     <td class="whitespace-nowrap px-4 py-3 text-right">
                         <div class="inline-flex items-center gap-2">
-                            <x-button :href="route('admin.technicians.show', $tech)" variant="secondary" size="sm">Ver</x-button>
+                            <a href="{{ route('admin.technicians.show', $tech) }}" class="btn btn-secondary btn-sm">Ver</a>
                             @can('admin.manage-inventory')
-                                <x-button :href="route('admin.technicians.edit', $tech)" variant="ghost" size="sm">Editar</x-button>
-                                <x-button type="button" variant="danger" size="sm" data-modal-open="del-tech-{{ $tech->id_technician }}">Eliminar</x-button>
+                                <a href="{{ route('admin.technicians.edit', $tech) }}" class="btn btn-ghost btn-sm">Editar</a>
+                                <button type="button" data-modal-open="del-tech-{{ $tech->id_technician }}" class="btn btn-danger btn-sm">Eliminar</button>
                             @endcan
                         </div>
                     </td>

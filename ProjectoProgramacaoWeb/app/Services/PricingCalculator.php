@@ -12,9 +12,6 @@ use InvalidArgumentException;
 
 class PricingCalculator
 {
-    /**
-     * @param  iterable<Equipment>  $equipment
-     */
     public function quote(
         iterable $equipment,
         CarbonInterface $from,

@@ -69,17 +69,16 @@
 
                 {{-- Keyword --}}
                 <div>
-                    <x-label for="filter-q">Palavra-chave</x-label>
-                    <x-input
+                    <label for="filter-q" class="form-label">Palavra-chave</label>
+                    <input
                         id="filter-q"
                         name="q"
                         type="search"
                         value="{{ old('q', $filters['q']) }}"
                         placeholder="Marca, modelo ou PIN..."
-                        :has-error="$errors->has('q')"
-                        class="mt-1.5"
-                    />
-                    <x-field-error name="q" />
+                        class="input mt-1.5 @error('q') input-error @enderror"
+                    >
+                    @error('q')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 {{-- Category radio list with counts --}}
@@ -118,17 +117,16 @@
                             </label>
                         @endforeach
                     </div>
-                    <x-field-error name="category" />
+                    @error('category')<p class="form-error">{{ $message }}</p>@enderror
                 </fieldset>
 
                 {{-- Warehouse select --}}
                 <div>
-                    <x-label for="filter-location">Armazém</x-label>
-                    <x-select
+                    <label for="filter-location" class="form-label">Armazém</label>
+                    <select
                         id="filter-location"
                         name="location"
-                        :has-error="$errors->has('location')"
-                        class="mt-1.5"
+                        class="input mt-1.5 @error('location') input-error @enderror"
                     >
                         <option value="">Todos os armazéns</option>
                         @foreach ($warehouses as $warehouse)
@@ -139,8 +137,8 @@
                                 {{ $warehouse->name ?? $warehouse->address }}
                             </option>
                         @endforeach
-                    </x-select>
-                    <x-field-error name="location" />
+                    </select>
+                    @error('location')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 {{-- Date range --}}
@@ -150,42 +148,40 @@
                     </p>
 
                     <div>
-                        <x-label for="filter-from">De</x-label>
-                        <x-input
+                        <label for="filter-from" class="form-label">De</label>
+                        <input
                             id="filter-from"
                             name="from"
                             type="date"
                             min="{{ now()->toDateString() }}"
                             value="{{ old('from', $filters['from']) }}"
-                            :has-error="$errors->has('from')"
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="from" />
+                            class="input mt-1.5 @error('from') input-error @enderror"
+                        >
+                        @error('from')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <x-label for="filter-until">Até</x-label>
-                        <x-input
+                        <label for="filter-until" class="form-label">Até</label>
+                        <input
                             id="filter-until"
                             name="until"
                             type="date"
                             min="{{ now()->toDateString() }}"
                             value="{{ old('until', $filters['until']) }}"
-                            :has-error="$errors->has('until')"
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="until" />
+                            class="input mt-1.5 @error('until') input-error @enderror"
+                        >
+                        @error('until')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
                 {{-- Actions --}}
                 <div class="flex flex-col gap-2 border-t border-stone-200 pt-4">
-                    <x-button type="submit" variant="primary" class="w-full">
+                    <button type="submit" class="btn btn-primary w-full">
                         Aplicar
-                    </x-button>
-                    <x-button :href="route('catalog.index')" variant="ghost" class="w-full">
+                    </button>
+                    <a href="{{ route('catalog.index') }}" class="btn btn-ghost w-full">
                         Limpar
-                    </x-button>
+                    </a>
                 </div>
             </form>
         </aside>
@@ -218,19 +214,19 @@
                     <label for="catalog-sort" class="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                         Ordenar:
                     </label>
-                    <x-select
+                    <select
                         id="catalog-sort"
                         name="sort"
                         onchange="this.form.submit()"
-                        class="w-48 py-1.5 text-xs"
+                        class="input w-48 py-1.5 text-xs"
                     >
                         <option value="" @selected(empty($filters['sort']))>Relevância</option>
                         <option value="price_asc" @selected($filters['sort'] === 'price_asc')>Preço: menor primeiro</option>
                         <option value="price_desc" @selected($filters['sort'] === 'price_desc')>Preço: maior primeiro</option>
                         <option value="name" @selected($filters['sort'] === 'name')>Nome (A–Z)</option>
-                    </x-select>
+                    </select>
                     <noscript>
-                        <x-button type="submit" variant="secondary" size="sm">Aplicar</x-button>
+                        <button type="submit" class="btn btn-secondary btn-sm">Aplicar</button>
                     </noscript>
                 </form>
             </div>
@@ -259,9 +255,9 @@
                     description="Não encontrámos equipamentos que correspondam aos critérios selecionados. Tente ajustar os filtros ou escolher outro período."
                 >
                     <x-slot:action>
-                        <x-button :href="route('catalog.index')" variant="primary">
+                        <a href="{{ route('catalog.index') }}" class="btn btn-primary">
                             Limpar filtros
-                        </x-button>
+                        </a>
                     </x-slot:action>
                 </x-empty-state>
             @endif

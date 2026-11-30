@@ -14,7 +14,6 @@ class EquipmentSearchBuilder
 {
     private AvailabilityService $availability;
 
-    /** @var Builder<Equipment> */
     private Builder $query;
 
     private bool $joinedSpecification = false;
@@ -131,17 +130,11 @@ class EquipmentSearchBuilder
         return $this->query->paginate($perPage);
     }
 
-    /**
-     * @return Collection<int, Equipment>
-     */
     public function get(): Collection
     {
         return $this->query->get();
     }
 
-    /**
-     * @return Builder<Equipment>
-     */
     public function toQuery(): Builder
     {
         return $this->query;

@@ -34,13 +34,11 @@ class Client extends Authenticatable
         'remember_token',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'password' => 'hashed',
-        ];
-    }
+    protected $casts = [
+        'password' => 'hashed',
+    ];
 
+    // Um cliente pode ter vários alugueres
     public function rentals(): HasMany
     {
         return $this->hasMany(RentalRecord::class, 'id_user', 'id_user');

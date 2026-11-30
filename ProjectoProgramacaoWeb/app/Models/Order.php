@@ -35,16 +35,13 @@ class Order extends Model
         'claimed_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'price' => 'decimal:2',
-            'requested_return_date' => 'date',
-            'technicians_requested' => 'integer',
-            'claimed_by_admin_id' => 'integer',
-            'claimed_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'price' => 'decimal:2',
+        'requested_return_date' => 'date',
+        'technicians_requested' => 'integer',
+        'claimed_by_admin_id' => 'integer',
+        'claimed_at' => 'datetime',
+    ];
 
     public function claimedBy(): BelongsTo
     {

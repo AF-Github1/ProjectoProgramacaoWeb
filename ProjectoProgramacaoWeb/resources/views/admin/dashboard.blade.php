@@ -26,8 +26,8 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <x-button :href="route('admin.equipment.index')" variant="ghost" size="sm">Inventário</x-button>
-            <x-button :href="route('admin.actions.index')" variant="ghost" size="sm">Registo de ações</x-button>
+            <a href="{{ route('admin.equipment.index') }}" class="btn btn-ghost btn-sm">Inventário</a>
+            <a href="{{ route('admin.actions.index') }}" class="btn btn-ghost btn-sm">Registo de ações</a>
         </div>
     </div>
 
@@ -248,14 +248,14 @@
                                             @if (! $claimedByMe)
                                                 <form method="POST" action="{{ route('admin.tickets.rentals.claim', $rental) }}">
                                                     @csrf
-                                                    <x-button type="submit" variant="primary" size="sm">Assumir</x-button>
+                                                    <button type="submit" class="btn btn-primary btn-sm">Assumir</button>
                                                 </form>
                                             @endif
 
                                             @if ($claimedByMe || ($claimedByOther && $admin->isFull()))
                                                 <form method="POST" action="{{ route('admin.tickets.rentals.release', $rental) }}">
                                                     @csrf
-                                                    <x-button type="submit" variant="ghost" size="sm">Libertar</x-button>
+                                                    <button type="submit" class="btn btn-ghost btn-sm">Libertar</button>
                                                 </form>
                                             @endif
 
@@ -265,13 +265,13 @@
                                                 onsubmit="return confirm('Confirmar encerramento forçado (devolução) do aluguer #{{ $rental->id_record }}?');"
                                             >
                                                 @csrf
-                                                <x-button type="submit" variant="danger" size="sm">Forçar devolução</x-button>
+                                                <button type="submit" class="btn btn-danger btn-sm">Forçar devolução</button>
                                             </form>
                                         @endcan
 
-                                        <x-button :href="route('admin.rentals.show', $rental)" variant="secondary" size="sm">
+                                        <a href="{{ route('admin.rentals.show', $rental) }}" class="btn btn-secondary btn-sm">
                                             Ver
-                                        </x-button>
+                                        </a>
                                     </div>
                                 </li>
                             @endforeach
@@ -344,14 +344,14 @@
                                             @if (! $claimedByMe)
                                                 <form method="POST" action="{{ route('admin.tickets.orders.claim', $order) }}">
                                                     @csrf
-                                                    <x-button type="submit" variant="primary" size="sm">Assumir</x-button>
+                                                    <button type="submit" class="btn btn-primary btn-sm">Assumir</button>
                                                 </form>
                                             @endif
 
                                             @if ($claimedByMe || ($claimedByOther && $admin->isFull()))
                                                 <form method="POST" action="{{ route('admin.tickets.orders.release', $order) }}">
                                                     @csrf
-                                                    <x-button type="submit" variant="ghost" size="sm">Libertar</x-button>
+                                                    <button type="submit" class="btn btn-ghost btn-sm">Libertar</button>
                                                 </form>
                                             @endif
 
@@ -361,13 +361,13 @@
                                                 onsubmit="return confirm('Confirmar encerramento forçado do pedido #{{ $order->id }} como concluído?');"
                                             >
                                                 @csrf
-                                                <x-button type="submit" variant="danger" size="sm">Encerrar pedido</x-button>
+                                                <button type="submit" class="btn btn-danger btn-sm">Encerrar pedido</button>
                                             </form>
                                         @endcan
 
-                                        <x-button :href="route('admin.orders.show', $order)" variant="secondary" size="sm">
+                                        <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">
                                             Gerir
-                                        </x-button>
+                                        </a>
                                     </div>
                                 </li>
                             @endforeach
@@ -388,21 +388,21 @@
                 <input type="hidden" name="tab" value="stats">
                 <div class="flex flex-wrap items-end gap-3">
                     <div>
-                        <x-label for="stats-category-filter">Filtrar indicadores por categoria</x-label>
-                        <x-select id="stats-category-filter" name="category" class="mt-1 w-64">
+                        <label for="stats-category-filter" class="form-label">Filtrar indicadores por categoria</label>
+                        <select id="stats-category-filter" name="category" class="input mt-1 w-64">
                             <option value="">Todas as categorias (global)</option>
                             @foreach ($categories as $cat)
                                 <option value="{{ $cat->id_category }}" @selected($categoryId === $cat->id_category)>
                                     {{ $cat->name }}
                                 </option>
                             @endforeach
-                        </x-select>
+                        </select>
                     </div>
-                    <x-button type="submit" variant="primary" size="sm">Aplicar filtro</x-button>
+                    <button type="submit" class="btn btn-primary btn-sm">Aplicar filtro</button>
                     @if ($selectedCategory)
-                        <x-button :href="route('admin.dashboard', ['tab' => 'stats'])" variant="ghost" size="sm">
+                        <a href="{{ route('admin.dashboard', ['tab' => 'stats']) }}" class="btn btn-ghost btn-sm">
                             Limpar filtro
-                        </x-button>
+                        </a>
                     @endif
                 </div>
 
@@ -484,20 +484,20 @@
                     <form method="GET" action="{{ route('admin.dashboard') }}" class="flex flex-1 gap-2 sm:flex-initial">
                         <input type="hidden" name="tab" value="clients">
                         <label for="dashboard-client-search" class="sr-only">Pesquisar clientes</label>
-                        <x-input
+                        <input
                             id="dashboard-client-search"
                             name="q"
                             type="search"
                             value="{{ $search }}"
                             placeholder="Pesquisar cliente por nome ou e-mail..."
-                            class="w-full sm:w-64"
-                        />
-                        <x-button type="submit" variant="secondary" size="sm">Pesquisar</x-button>
+                            class="input w-full sm:w-64"
+                        >
+                        <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
                     </form>
 
-                    <x-button :href="route('admin.clients.index')" variant="ghost" size="sm">
+                    <a href="{{ route('admin.clients.index') }}" class="btn btn-ghost btn-sm">
                         Página completa →
-                    </x-button>
+                    </a>
                 </div>
             </div>
 
@@ -563,9 +563,9 @@
                                 {{ $row['last_rental_date']?->format('d/m/Y') ?? '—' }}
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-right">
-                                <x-button :href="route('admin.clients.show', $c)" variant="secondary" size="sm">
+                                <a href="{{ route('admin.clients.show', $c) }}" class="btn btn-secondary btn-sm">
                                     Ver
-                                </x-button>
+                                </a>
                             </td>
                         </tr>
                     @endforeach
@@ -593,9 +593,9 @@
                     </p>
                 </div>
 
-                <x-button :href="route('admin.rentals.index')" variant="ghost" size="sm">
+                <a href="{{ route('admin.rentals.index') }}" class="btn btn-ghost btn-sm">
                     Ver lista completa de alugueres →
-                </x-button>
+                </a>
             </div>
 
             @if ($recentRentals->isEmpty())
@@ -653,7 +653,7 @@
                                 <x-price :amount="$rental->price" />
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-right">
-                                <x-button :href="route('admin.rentals.show', $rental)" variant="secondary" size="sm">Ver</x-button>
+                                <a href="{{ route('admin.rentals.show', $rental) }}" class="btn btn-secondary btn-sm">Ver</a>
                             </td>
                         </tr>
                     @endforeach
@@ -682,25 +682,25 @@
                             <input type="hidden" name="show_claimed" value="1">
                         @endif
                         <div>
-                            <x-label for="dashboard-order-category">Categoria</x-label>
-                            <x-select id="dashboard-order-category" name="order_category" class="mt-1 w-56">
+                            <label for="dashboard-order-category" class="form-label">Categoria</label>
+                            <select id="dashboard-order-category" name="order_category" class="input mt-1 w-56">
                                 <option value="">Todas as categorias</option>
                                 @foreach ($categories as $cat)
                                     <option value="{{ $cat->id_category }}" @selected($orderCategoryId === $cat->id_category)>
                                         {{ $cat->name }}
                                     </option>
                                 @endforeach
-                            </x-select>
+                            </select>
                         </div>
-                        <x-button type="submit" variant="primary" size="sm">Filtrar</x-button>
+                        <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
                         @if ($selectedOrderCategory)
-                            <x-button :href="route('admin.dashboard', ['tab' => 'orders'])" variant="ghost" size="sm">Limpar</x-button>
+                            <a href="{{ route('admin.dashboard', ['tab' => 'orders']) }}" class="btn btn-ghost btn-sm">Limpar</a>
                         @endif
                     </form>
 
-                    <x-button :href="route('admin.orders.index', array_filter(['category' => $orderCategoryId]))" variant="ghost" size="sm">
+                    <a href="{{ route('admin.orders.index', array_filter(['category' => $orderCategoryId])) }}" class="btn btn-ghost btn-sm">
                         Página completa →
-                    </x-button>
+                    </a>
                 </div>
             </div>
 
@@ -758,7 +758,7 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-right">
-                                <x-button :href="route('admin.orders.show', $order)" variant="secondary" size="sm">Gerir</x-button>
+                                <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">Gerir</a>
                             </td>
                         </tr>
                     @endforeach

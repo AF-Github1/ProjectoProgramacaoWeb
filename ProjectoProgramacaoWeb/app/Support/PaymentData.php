@@ -2,15 +2,31 @@
 
 namespace App\Support;
 
-readonly class PaymentData
+class PaymentData
 {
+    public string $holder;
+
+    public string $number;
+
+    public string $expiry;
+
+    public string $cvc;
+
+    public string $method;
+
     public function __construct(
-        public string $holder,
-        public string $number,
-        public string $expiry,
-        public string $cvc,
-        public string $method = 'card',
-    ) {}
+        string $holder,
+        string $number,
+        string $expiry,
+        string $cvc,
+        string $method = 'card',
+    ) {
+        $this->holder = $holder;
+        $this->number = $number;
+        $this->expiry = $expiry;
+        $this->cvc = $cvc;
+        $this->method = $method;
+    }
 
     public function last4(): string
     {

@@ -60,7 +60,7 @@ Route::middleware('guest:client,admin')->group(function () {
     Route::post('/registo', [RegisterController::class, 'store'])->name('register.store');
 });
 
-Route::post('/logout', LogoutController::class)
+Route::post('/logout', [LogoutController::class, 'destroy'])
     ->middleware('auth:client,admin')
     ->name('logout');
 
@@ -103,7 +103,7 @@ Route::middleware(['not-admin', 'auth:client'])
     ->prefix('conta')
     ->name('client.')
     ->group(function () {
-        Route::get('/', ClientDashboardController::class)->name('dashboard');
+        Route::get('/', [ClientDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/perfil', [ClientProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/perfil', [ClientProfileController::class, 'update'])->name('profile.update');
@@ -127,7 +127,7 @@ Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/', AdminDashboardController::class)->name('dashboard');
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/clientes', [AdminClientController::class, 'index'])->name('clients.index');
         Route::get('/clientes/{client}', [AdminClientController::class, 'show'])

@@ -44,9 +44,6 @@ class CartService
         session()->forget([self::SESSION_KEY, self::DATES_SESSION_KEY]);
     }
 
-    /**
-     * @return list<int>
-     */
     public function pins(): array
     {
         if (! request()->hasSession()) {
@@ -58,9 +55,6 @@ class CartService
         return array_values(array_unique(array_map('intval', $raw)));
     }
 
-    /**
-     * @return Collection<int, Equipment>
-     */
     public function items(): Collection
     {
         $pins = $this->pins();
@@ -104,9 +98,6 @@ class CartService
         }
     }
 
-    /**
-     * @return array{from: ?string, until: ?string}
-     */
     public function rememberedDates(): array
     {
         if (! request()->hasSession()) {

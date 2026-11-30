@@ -37,9 +37,6 @@ class AvailabilityService
         return ! $hasStatusBlock;
     }
 
-    /**
-     * @return Collection<int, int>
-     */
     public function unavailablePins(
         CarbonInterface $from,
         CarbonInterface $until,
@@ -113,8 +110,6 @@ class AvailabilityService
     /**
      * Return upcoming blocking rentals and status records from today onward.
      * Never exposes client identifiers or personal data.
-     *
-     * @return Collection<int, array{type: string, label: string, start: CarbonInterface, end: ?CarbonInterface}>
      */
     public function upcomingUnavailablePeriods(Equipment $equipment): Collection
     {
@@ -156,8 +151,6 @@ class AvailabilityService
 
     /**
      * Find the earliest start date of any blocking rental or status record overlapping [$from, $until].
-     *
-     * @param  iterable<Equipment>  $equipment
      */
     public function firstConflictDate(
         iterable $equipment,

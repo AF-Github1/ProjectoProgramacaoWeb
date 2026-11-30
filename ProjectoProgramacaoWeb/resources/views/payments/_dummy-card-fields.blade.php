@@ -7,66 +7,62 @@
 
 <div class="space-y-4">
     <div>
-        <x-label for="card-holder" :required="true">Titular do cartão</x-label>
-        <x-input
+        <label for="card-holder" class="form-label">Titular do cartão <span class="text-status-overdue" aria-hidden="true">*</span></label>
+        <input
             id="card-holder"
             name="card_holder"
             type="text"
             value="{{ $holderValue }}"
-            :has-error="$errors->has('card_holder')"
             required
             autocomplete="cc-name"
-            class="mt-1.5"
-        />
-        <x-field-error name="card_holder" />
+            class="input mt-1.5 @error('card_holder') input-error @enderror"
+        >
+        @error('card_holder')<p class="form-error">{{ $message }}</p>@enderror
     </div>
 
     <div>
-        <x-label for="card-number" :required="true">Número do cartão (fictício)</x-label>
-        <x-input
+        <label for="card-number" class="form-label">Número do cartão (fictício) <span class="text-status-overdue" aria-hidden="true">*</span></label>
+        <input
             id="card-number"
             name="card_number"
             type="text"
             inputmode="numeric"
             value="{{ $numberValue }}"
             placeholder="4242 4242 4242 4242"
-            :has-error="$errors->has('card_number')"
             required
-            class="mt-1.5 font-mono"
-        />
-        <x-field-error name="card_number" />
+            class="input mt-1.5 font-mono @error('card_number') input-error @enderror"
+        >
+        @error('card_number')<p class="form-error">{{ $message }}</p>@enderror
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-            <x-label for="card-expiry" :required="true">Validade (MM/AA)</x-label>
-            <x-input
+            <label for="card-expiry" class="form-label">Validade (MM/AA) <span class="text-status-overdue" aria-hidden="true">*</span></label>
+            <input
                 id="card-expiry"
                 name="card_expiry"
                 type="text"
                 value="{{ $expiryValue }}"
                 placeholder="11/28"
-                :has-error="$errors->has('card_expiry')"
                 required
-                class="mt-1.5 font-mono"
-            />
-            <x-field-error name="card_expiry" />
+                class="input mt-1.5 font-mono @error('card_expiry') input-error @enderror"
+            >
+            @error('card_expiry')<p class="form-error">{{ $message }}</p>@enderror
         </div>
 
         <div>
-            <x-label for="card-cvc" :required="true">CVC (3 dígitos)</x-label>
-            <x-input
+            <label for="card-cvc" class="form-label">CVC (3 dígitos) <span class="text-status-overdue" aria-hidden="true">*</span></label>
+            <input
                 id="card-cvc"
                 name="card_cvc"
                 type="text"
                 inputmode="numeric"
                 value="{{ $cvcValue }}"
                 placeholder="123"
-                :has-error="$errors->has('card_cvc')"
                 required
-                class="mt-1.5 font-mono"
-            />
-            <x-field-error name="card_cvc" />
+                class="input mt-1.5 font-mono @error('card_cvc') input-error @enderror"
+            >
+            @error('card_cvc')<p class="form-error">{{ $message }}</p>@enderror
         </div>
     </div>
 </div>

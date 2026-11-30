@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\RentalStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\StatusRecordRequest;
 use App\Models\Equipment;
 use App\Models\RentalRecord;
 use App\Models\StatusRecord;
@@ -12,12 +11,13 @@ use App\Services\AdminActionLogger;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StatusRecordController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(Request $request): View
@@ -51,13 +51,13 @@ class StatusRecordController extends Controller
     {
         return view('admin.inventory.status-records.create', [
             'equipmentList' => Equipment::with('specification')->orderBy('pin')->get(),
-            'statuses' => StatusRecordRequest::STATUSES,
+            'statuses' => StatusRecord::STATUSES,
         ]);
     }
 
-    public function store(StatusRecordRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $record = StatusRecord::create($request->validated());
+        $record = StatusRecord::create($this->validateStatusRecord($request));
 
         $this->logger->log(
             $request->user('admin'),
@@ -91,13 +91,13 @@ class StatusRecordController extends Controller
         return view('admin.inventory.status-records.edit', [
             'record' => $statusRecord,
             'equipmentList' => Equipment::with('specification')->orderBy('pin')->get(),
-            'statuses' => StatusRecordRequest::STATUSES,
+            'statuses' => StatusRecord::STATUSES,
         ]);
     }
 
-    public function update(StatusRecordRequest $request, StatusRecord $statusRecord): RedirectResponse
+    public function update(Request $request, StatusRecord $statusRecord): RedirectResponse
     {
-        $statusRecord->update($request->validated());
+        $statusRecord->update($this->validateStatusRecord($request));
 
         $this->logger->log(
             $request->user('admin'),
@@ -133,9 +133,23 @@ class StatusRecordController extends Controller
             ->with('success', "Registo de indisponibilidade #{$id} eliminado.");
     }
 
-    /**
-     * @return list<int>
-     */
+    private function validateStatusRecord(Request $request): array
+    {
+        return $request->validate([
+            'pin' => ['required', 'integer', 'exists:equipment,pin'],
+            'status' => ['required', 'string', Rule::in(array_keys(StatusRecord::STATUSES))],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'pin.required' => 'Selecione o equipamento.',
+            'pin.exists' => 'O equipamento selecionado não existe.',
+            'status.in' => 'O tipo de indisponibilidade selecionado não é válido.',
+            'start_date.required' => 'Indique a data de início.',
+            'end_date.after_or_equal' => 'A data de fim deve ser igual ou posterior à data de início.',
+        ]);
+    }
+
     private function overlappingReservedRentals(StatusRecord $record): array
     {
         $from = $record->start_date->copy()->startOfDay()->toDateString();

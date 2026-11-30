@@ -20,9 +20,6 @@ class SupportRequest extends FormRequest
         return Gate::allows('requestSupport', $rental);
     }
 
-    /**
-     * @return array<string, array<int, mixed>>
-     */
     public function rules(): array
     {
         return [
@@ -32,9 +29,6 @@ class SupportRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function attributes(): array
     {
         return [
@@ -44,9 +38,6 @@ class SupportRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

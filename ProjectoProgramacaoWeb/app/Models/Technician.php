@@ -24,12 +24,9 @@ class Technician extends Model
         'status',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'status' => 'integer',
-        ];
-    }
+    protected $casts = [
+        'status' => 'integer',
+    ];
 
     public function baseLocation(): HasOne
     {

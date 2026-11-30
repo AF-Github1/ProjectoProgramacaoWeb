@@ -9,7 +9,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, DashboardStats $stats): View
+    public function index(Request $request, DashboardStats $stats): View
     {
         $client = $request->user('client');
         $filter = $request->query('filter', 'all');

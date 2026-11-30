@@ -17,9 +17,9 @@
             </h1>
         </div>
 
-        <x-button :href="route('client.worksites.create')" variant="primary">
+        <a href="{{ route('client.worksites.create') }}" class="btn btn-primary">
             + Nova obra
-        </x-button>
+        </a>
     </div>
 
     @if ($worksites->isEmpty())
@@ -28,9 +28,9 @@
             description="Guarde os locais das suas obras para calcular automaticamente o custo de entrega durante o checkout."
         >
             <x-slot:action>
-                <x-button :href="route('client.worksites.create')" variant="primary">
+                <a href="{{ route('client.worksites.create') }}" class="btn btn-primary">
                     Adicionar primeira obra
-                </x-button>
+                </a>
             </x-slot:action>
         </x-empty-state>
     @else
@@ -64,16 +64,16 @@
                     </div>
 
                     <div class="mt-5 flex items-center justify-between gap-2 border-t border-stone-200 pt-4">
-                        <x-button :href="route('client.worksites.edit', $worksite)" variant="secondary" size="sm">
+                        <a href="{{ route('client.worksites.edit', $worksite) }}" class="btn btn-secondary btn-sm">
                             Editar
-                        </x-button>
+                        </a>
 
                         <form method="POST" action="{{ route('client.worksites.destroy', $worksite) }}">
                             @csrf
                             @method('DELETE')
-                            <x-button type="submit" variant="ghost" size="sm">
+                            <button type="submit" class="btn btn-ghost btn-sm">
                                 Eliminar
-                            </x-button>
+                            </button>
                         </form>
                     </div>
                 </article>

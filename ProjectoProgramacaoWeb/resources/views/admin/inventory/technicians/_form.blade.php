@@ -3,24 +3,24 @@
 <div class="space-y-5">
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="sm:col-span-2">
-            <x-label for="tech-name" :required="true">Nome</x-label>
-            <x-input id="tech-name" name="name" type="text" value="{{ old('name', $technician->name ?? '') }}" :has-error="$errors->has('name')" required class="mt-1.5" />
-            <x-field-error name="name" />
+            <label for="tech-name" class="form-label">Nome <span class="text-status-overdue" aria-hidden="true">*</span></label>
+            <input id="tech-name" name="name" type="text" value="{{ old('name', $technician->name ?? '') }}" required class="input mt-1.5 @error('name') input-error @enderror">
+            @error('name')<p class="form-error">{{ $message }}</p>@enderror
         </div>
         <div>
-            <x-label for="tech-status" :required="true">Estado</x-label>
-            <x-select id="tech-status" name="status" :has-error="$errors->has('status')" required class="mt-1.5">
+            <label for="tech-status" class="form-label">Estado <span class="text-status-overdue" aria-hidden="true">*</span></label>
+            <select id="tech-status" name="status" required class="input mt-1.5 @error('status') input-error @enderror">
                 <option value="1" @selected((int) old('status', $technician->status ?? 1) === 1)>Disponível</option>
                 <option value="0" @selected((int) old('status', $technician->status ?? 1) === 0)>Indisponível</option>
-            </x-select>
-            <x-field-error name="status" />
+            </select>
+            @error('status')<p class="form-error">{{ $message }}</p>@enderror
         </div>
     </div>
 
     <div>
-        <x-label for="tech-phone" :required="true">Telefone</x-label>
-        <x-input id="tech-phone" name="phone" type="text" value="{{ old('phone', $technician->phone ?? '') }}" :has-error="$errors->has('phone')" required class="mt-1.5" />
-        <x-field-error name="phone" />
+        <label for="tech-phone" class="form-label">Telefone <span class="text-status-overdue" aria-hidden="true">*</span></label>
+        <input id="tech-phone" name="phone" type="text" value="{{ old('phone', $technician->phone ?? '') }}" required class="input mt-1.5 @error('phone') input-error @enderror">
+        @error('phone')<p class="form-error">{{ $message }}</p>@enderror
     </div>
 
     <div class="space-y-4 border-t border-stone-200 pt-5">
@@ -28,40 +28,40 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-                <x-label for="tech-base-name">Nome da base</x-label>
-                <x-input id="tech-base-name" name="base_name" type="text" value="{{ old('base_name', $base->name ?? '') }}" class="mt-1.5" />
+                <label for="tech-base-name" class="form-label">Nome da base</label>
+                <input id="tech-base-name" name="base_name" type="text" value="{{ old('base_name', $base->name ?? '') }}" class="input mt-1.5">
             </div>
             <div>
-                <x-label for="tech-base-cp">Código postal</x-label>
-                <x-input id="tech-base-cp" name="base_postal_code" type="text" value="{{ old('base_postal_code', $base->postal_code ?? '') }}" class="mt-1.5" />
+                <label for="tech-base-cp" class="form-label">Código postal</label>
+                <input id="tech-base-cp" name="base_postal_code" type="text" value="{{ old('base_postal_code', $base->postal_code ?? '') }}" class="input mt-1.5">
             </div>
         </div>
 
         <div>
-            <x-label for="tech-base-addr" :required="true">Morada da base</x-label>
-            <x-input id="tech-base-addr" name="base_address" type="text" value="{{ old('base_address', $base->address ?? '') }}" :has-error="$errors->has('base_address')" required class="mt-1.5" />
-            <x-field-error name="base_address" />
+            <label for="tech-base-addr" class="form-label">Morada da base <span class="text-status-overdue" aria-hidden="true">*</span></label>
+            <input id="tech-base-addr" name="base_address" type="text" value="{{ old('base_address', $base->address ?? '') }}" required class="input mt-1.5 @error('base_address') input-error @enderror">
+            @error('base_address')<p class="form-error">{{ $message }}</p>@enderror
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-                <x-label for="tech-mun">Concelho (define GPS)</x-label>
-                <x-select id="tech-mun" name="municipality" class="mt-1.5">
+                <label for="tech-mun" class="form-label">Concelho (define GPS)</label>
+                <select id="tech-mun" name="municipality" class="input mt-1.5">
                     <option value="">— Usar coordenadas —</option>
                     @foreach ($municipalities as $mun)
                         <option value="{{ $mun }}" @selected(old('municipality') === $mun)>{{ $mun }}</option>
                     @endforeach
-                </x-select>
+                </select>
             </div>
             <div>
-                <x-label for="tech-lat">Latitude</x-label>
-                <x-input id="tech-lat" name="latitude" type="number" step="0.0000001" value="{{ old('latitude', $base->latitude ?? '37.7412') }}" :has-error="$errors->has('latitude')" class="mt-1.5 font-mono" />
-                <x-field-error name="latitude" />
+                <label for="tech-lat" class="form-label">Latitude</label>
+                <input id="tech-lat" name="latitude" type="number" step="0.0000001" value="{{ old('latitude', $base->latitude ?? '37.7412') }}" class="input mt-1.5 font-mono @error('latitude') input-error @enderror">
+                @error('latitude')<p class="form-error">{{ $message }}</p>@enderror
             </div>
             <div>
-                <x-label for="tech-lng">Longitude</x-label>
-                <x-input id="tech-lng" name="longitude" type="number" step="0.0000001" value="{{ old('longitude', $base->longitude ?? '-25.6756') }}" :has-error="$errors->has('longitude')" class="mt-1.5 font-mono" />
-                <x-field-error name="longitude" />
+                <label for="tech-lng" class="form-label">Longitude</label>
+                <input id="tech-lng" name="longitude" type="number" step="0.0000001" value="{{ old('longitude', $base->longitude ?? '-25.6756') }}" class="input mt-1.5 font-mono @error('longitude') input-error @enderror">
+                @error('longitude')<p class="form-error">{{ $message }}</p>@enderror
             </div>
         </div>
     </div>

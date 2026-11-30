@@ -46,98 +46,93 @@
                 @csrf
 
                 <div>
-                    <x-label for="name" required>Nome completo ou empresa</x-label>
-                    <x-input
+                    <label for="name" class="form-label">Nome completo ou empresa <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                    <input
                         id="name"
                         name="name"
                         type="text"
-                        :value="old('name')"
-                        :has-error="$errors->has('name')"
+                        value="{{ old('name') }}"
                         required
                         autofocus
                         autocomplete="name"
-                        class="mt-1.5"
-                    />
-                    <x-field-error name="name" />
+                        class="input mt-1.5 @error('name') input-error @enderror"
+                    >
+                    @error('name')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <x-label for="email" required>E-mail</x-label>
-                        <x-input
+                        <label for="email" class="form-label">E-mail <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <input
                             id="email"
                             name="email"
                             type="email"
-                            :value="old('email')"
-                            :has-error="$errors->has('email')"
+                            value="{{ old('email') }}"
                             required
                             autocomplete="email"
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="email" />
+                            class="input mt-1.5 @error('email') input-error @enderror"
+                        >
+                        @error('email')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <x-label for="phone" required>Telefone</x-label>
-                        <x-input
+                        <label for="phone" class="form-label">Telefone <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <input
                             id="phone"
                             name="phone"
                             type="text"
-                            :value="old('phone')"
-                            :has-error="$errors->has('phone')"
+                            value="{{ old('phone') }}"
                             required
                             autocomplete="tel"
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="phone" />
+                            class="input mt-1.5 @error('phone') input-error @enderror"
+                        >
+                        @error('phone')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
                 <div>
-                    <x-label for="address">Morada (opcional)</x-label>
-                    <x-input
+                    <label for="address" class="form-label">Morada (opcional)</label>
+                    <input
                         id="address"
                         name="address"
                         type="text"
-                        :value="old('address')"
-                        :has-error="$errors->has('address')"
+                        value="{{ old('address') }}"
                         autocomplete="street-address"
-                        class="mt-1.5"
-                    />
-                    <x-field-error name="address" />
+                        class="input mt-1.5 @error('address') input-error @enderror"
+                    >
+                    @error('address')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <x-label for="password" required>Palavra-passe</x-label>
-                        <x-input
+                        <label for="password" class="form-label">Palavra-passe <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <input
                             id="password"
                             name="password"
                             type="password"
-                            :has-error="$errors->has('password')"
                             required
                             autocomplete="new-password"
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="password" />
+                            class="input mt-1.5 @error('password') input-error @enderror"
+                        >
+                        @error('password')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <x-label for="password_confirmation" required>Confirmar palavra-passe</x-label>
-                        <x-input
+                        <label for="password_confirmation" class="form-label">Confirmar palavra-passe <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <input
                             id="password_confirmation"
                             name="password_confirmation"
                             type="password"
                             required
                             autocomplete="new-password"
-                            class="mt-1.5"
-                        />
+                            class="input mt-1.5"
+                        >
                     </div>
                 </div>
 
-                <x-button type="submit" variant="primary" size="lg" class="mt-2 w-full">
+                <button type="submit" class="btn btn-primary btn-lg mt-2 w-full">
                     Registar conta
-                </x-button>
+                </button>
             </form>
 
             <p class="mt-6 border-t border-stone-200 pt-5 text-center text-sm text-ink-muted">

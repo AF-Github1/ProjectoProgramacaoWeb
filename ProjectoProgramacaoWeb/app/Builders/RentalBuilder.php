@@ -22,7 +22,6 @@ class RentalBuilder
 
     private ?Client $client = null;
 
-    /** @var Collection<int, Equipment> */
     private Collection $equipment;
 
     private ?CarbonInterface $from = null;
@@ -49,69 +48,60 @@ class RentalBuilder
         return new self($availability, $pricing);
     }
 
+    // Padrão Builder: cada método configura uma parte do aluguer e devolve $this
     public function forClient(Client $client): self
     {
-        $clone = clone $this;
-        $clone->client = $client;
+        $this->client = $client;
 
-        return $clone;
+        return $this;
     }
 
     public function addEquipment(Equipment $equipment): self
     {
-        $clone = clone $this;
-        $clone->equipment = $this->equipment->keyBy('pin')->put($equipment->pin, $equipment)->values();
+        $this->equipment = $this->equipment->keyBy('pin')->put($equipment->pin, $equipment)->values();
 
-        return $clone;
+        return $this;
     }
 
-    /**
-     * @param  iterable<Equipment>  $equipment
-     */
     public function withEquipment(iterable $equipment): self
     {
-        $clone = clone $this;
         $items = $this->equipment->keyBy('pin');
 
         foreach ($equipment as $unit) {
             $items->put($unit->pin, $unit);
         }
 
-        $clone->equipment = $items->values();
+        $this->equipment = $items->values();
 
-        return $clone;
+        return $this;
     }
 
     public function from(CarbonInterface|string $date): self
     {
-        $clone = clone $this;
-        $clone->from = $date instanceof CarbonInterface ? $date->copy() : Carbon::parse($date);
+        $this->from = $date instanceof CarbonInterface ? $date->copy() : Carbon::parse($date);
 
-        return $clone;
+        return $this;
     }
 
     public function until(CarbonInterface|string $date): self
     {
-        $clone = clone $this;
-        $clone->until = $date instanceof CarbonInterface ? $date->copy() : Carbon::parse($date);
+        $this->until = $date instanceof CarbonInterface ? $date->copy() : Carbon::parse($date);
 
-        return $clone;
+        return $this;
     }
 
     public function deliverTo(?Location $location): self
     {
-        $clone = clone $this;
-        $clone->destination = $location;
+        $this->destination = $location;
 
-        return $clone;
+        return $this;
     }
 
     public function withDescription(?string $description): self
     {
-        $clone = clone $this;
-        $clone->description = $description;
+        $this->description = $description;
 
-        return $clone;
+        return $this;
     }
 
     public function build(): RentalDraft

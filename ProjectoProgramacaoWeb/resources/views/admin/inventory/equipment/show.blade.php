@@ -23,9 +23,9 @@
         </div>
 
         <div class="flex gap-2">
-            <x-button :href="route('catalog.show', $equipment)" variant="ghost" size="sm">Ver no catálogo</x-button>
+            <a href="{{ route('catalog.show', $equipment) }}" class="btn btn-ghost btn-sm">Ver no catálogo</a>
             @can('admin.manage-inventory')
-                <x-button :href="route('admin.equipment.edit', $equipment)" variant="primary" size="sm">Editar</x-button>
+                <a href="{{ route('admin.equipment.edit', $equipment) }}" class="btn btn-primary btn-sm">Editar</a>
             @endcan
         </div>
     </div>

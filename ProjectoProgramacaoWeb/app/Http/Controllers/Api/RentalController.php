@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Enums\RentalStatus;
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\ForceUpdateRentalRequest;
-use App\Http\Requests\Api\ApiRentalStoreRequest;
 use App\Http\Requests\ExtensionRequest;
 use App\Http\Requests\PaymentRequest;
 use App\Http\Requests\SupportRequest;
@@ -21,6 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class RentalController extends Controller
 {
@@ -53,11 +52,24 @@ class RentalController extends Controller
         return RentalResource::collection($query->paginate(15)->withQueryString());
     }
 
-    public function store(ApiRentalStoreRequest $request): JsonResponse
+    public function store(Request $request): JsonResponse
     {
-        /** @var Client $client */
         $client = $request->user();
-        $validated = $request->validated();
+
+        $validated = $request->validate([
+            'pins' => ['required', 'array', 'min:1'],
+            'pins.*' => ['required', 'integer', 'exists:equipment,pin'],
+            'from' => ['required', 'date', 'after_or_equal:today'],
+            'until' => ['required', 'date', 'after_or_equal:from'],
+            'id_location' => [
+                'nullable',
+                'integer',
+                Rule::exists('location', 'id_location')
+                    ->where('id_user', $client?->id_user)
+                    ->where('type', 'worksite'),
+            ],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ]);
 
         $destination = ! empty($validated['id_location'])
             ? Location::find($validated['id_location'])
@@ -88,11 +100,21 @@ class RentalController extends Controller
         return new RentalResource($rental);
     }
 
-    public function update(ForceUpdateRentalRequest $request, RentalRecord $rental): RentalResource
+    public function update(Request $request, RentalRecord $rental): RentalResource
     {
-        /** @var Admin $admin */
         $admin = $request->user();
-        $validated = $request->validated();
+        $statuses = array_map(fn (RentalStatus $s) => $s->value, RentalStatus::cases());
+
+        $validated = $request->validate([
+            'rental_date' => ['required', 'date'],
+            'max_return_date' => ['required', 'date', 'after_or_equal:rental_date'],
+            'return_date' => ['nullable', 'date'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'order_status' => ['required', 'string', Rule::in($statuses)],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'reason' => ['required', 'string', 'min:3', 'max:500'],
+        ]);
+
         $reason = (string) $validated['reason'];
         unset($validated['reason']);
 

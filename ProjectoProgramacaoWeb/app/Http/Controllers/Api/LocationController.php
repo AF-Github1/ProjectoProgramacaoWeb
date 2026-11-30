@@ -3,20 +3,21 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\LocationRequest;
 use App\Http\Resources\LocationResource;
 use App\Models\Admin;
+use App\Models\Client;
 use App\Models\Location;
 use App\Services\AdminActionLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\Rule;
 
 class LocationController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(Request $request): AnonymousResourceCollection
@@ -33,14 +34,25 @@ class LocationController extends Controller
         return LocationResource::collection($locations);
     }
 
-    public function show(Location $location): LocationResource
+    public function show(Request $request, Location $location)
     {
+        $user = $request->user('sanctum');
+
+        // Obras privadas só podem ser consultadas por administradores ou pelo próprio cliente
+        if ($location->type === 'worksite') {
+            $isOwner = $user instanceof Client && $location->id_user === $user->id_user;
+
+            if (! ($user instanceof Admin) && ! $isOwner) {
+                abort(403, 'Não tem permissão para consultar esta obra.');
+            }
+        }
+
         return new LocationResource($location->load('technician'));
     }
 
-    public function store(LocationRequest $request): JsonResponse
+    public function store(Request $request): JsonResponse
     {
-        $data = $request->validated();
+        $data = $this->validateLocation($request);
         if ($data['type'] !== 'technician') {
             $data['id_technician'] = null;
         }
@@ -59,13 +71,13 @@ class LocationController extends Controller
             ->setStatusCode(201);
     }
 
-    public function update(LocationRequest $request, Location $location): LocationResource|JsonResponse
+    public function update(Request $request, Location $location): LocationResource|JsonResponse
     {
         if ($location->type === 'worksite') {
             return response()->json(['message' => 'Obras de clientes não podem ser editadas por este endpoint.'], 422);
         }
 
-        $data = $request->validated();
+        $data = $this->validateLocation($request);
         if ($data['type'] !== 'technician') {
             $data['id_technician'] = null;
         }
@@ -104,5 +116,24 @@ class LocationController extends Controller
         );
 
         return response()->json(['message' => 'Local eliminado com sucesso.']);
+    }
+
+    private function validateLocation(Request $request): array
+    {
+        $isTech = $request->input('type') === 'technician';
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'address' => ['required', 'string', 'max:255'],
+            'postal_code' => ['nullable', 'string', 'max:20'],
+            'type' => ['required', 'string', Rule::in(['warehouse', 'technician'])],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'id_technician' => [
+                $isTech ? 'required' : 'nullable',
+                'integer',
+                'exists:technician,id_technician',
+            ],
+        ]);
     }
 }

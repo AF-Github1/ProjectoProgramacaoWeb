@@ -40,9 +40,9 @@
                             ← Voltar aos detalhes do aluguer
                         </a>
 
-                        <x-button type="submit" variant="primary" size="lg">
+                        <button type="submit" class="btn btn-primary btn-lg">
                             Confirmar pagamento simulado (<x-price :amount="$rental->price" />)
-                        </x-button>
+                        </button>
                     </div>
                 </form>
             </x-card>

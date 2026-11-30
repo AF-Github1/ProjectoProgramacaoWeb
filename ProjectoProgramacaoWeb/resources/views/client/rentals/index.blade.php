@@ -27,9 +27,9 @@
             </h1>
         </div>
 
-        <x-button :href="route('catalog.index')" variant="primary">
+        <a href="{{ route('catalog.index') }}" class="btn btn-primary">
             Novo aluguer
-        </x-button>
+        </a>
     </div>
 
     {{-- Status Filter Tabs --}}
@@ -59,9 +59,9 @@
             description="Ainda não existem alugueres registados para o filtro selecionado."
         >
             <x-slot:action>
-                <x-button :href="route('catalog.index')" variant="primary">
+                <a href="{{ route('catalog.index') }}" class="btn btn-primary">
                     Explorar catálogo
-                </x-button>
+                </a>
             </x-slot:action>
         </x-empty-state>
     @else
@@ -117,13 +117,13 @@
                     <td class="whitespace-nowrap px-4 py-3.5 text-right">
                         <div class="inline-flex items-center gap-2">
                             @if ($rental->order_status === \App\Enums\RentalStatus::PendingPayment)
-                                <x-button :href="route('payment.create', $rental)" variant="primary" size="sm">
+                                <a href="{{ route('payment.create', $rental) }}" class="btn btn-primary btn-sm">
                                     Pagar
-                                </x-button>
+                                </a>
                             @endif
-                            <x-button :href="route('client.rentals.show', $rental)" variant="secondary" size="sm">
+                            <a href="{{ route('client.rentals.show', $rental) }}" class="btn btn-secondary btn-sm">
                                 Detalhes
-                            </x-button>
+                            </a>
                         </div>
                     </td>
                 </tr>

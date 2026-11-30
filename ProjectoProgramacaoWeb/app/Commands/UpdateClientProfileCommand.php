@@ -8,7 +8,6 @@ use App\Models\Client;
 
 class UpdateClientProfileCommand implements Command, DescribesAdminAction
 {
-    /** @var list<string> */
     private const ALLOWED_FIELDS = [
         'name',
         'email',
@@ -17,12 +16,8 @@ class UpdateClientProfileCommand implements Command, DescribesAdminAction
         'password',
     ];
 
-    /** @var list<string> */
     private array $updatedFields = [];
 
-    /**
-     * @param  array<string, mixed>  $changes
-     */
     public function __construct(
         private Client $client,
         private array $changes,

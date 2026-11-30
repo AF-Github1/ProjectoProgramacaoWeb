@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,14 +31,12 @@ class Equipment extends Model
         'description',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'pin' => 'integer',
-            'acquired_date' => 'date',
-        ];
-    }
+    protected $casts = [
+        'pin' => 'integer',
+        'acquired_date' => 'date',
+    ];
 
+    // Cada unidade física segue uma especificação técnica
     public function specification(): BelongsTo
     {
         return $this->belongsTo(Specification::class, 'cat_code', 'cat_code');
@@ -60,30 +57,25 @@ class Equipment extends Model
         return $this->hasMany(StatusRecord::class, 'pin', 'pin');
     }
 
+    // Relação muitos-para-muitos com alugueres através da tabela equipment_order
     public function rentals(): BelongsToMany
     {
         return $this->belongsToMany(RentalRecord::class, 'equipment_order', 'pin', 'id_record');
     }
 
-    protected function name(): Attribute
+    public function getNameAttribute(): string
     {
-        return Attribute::make(
-            get: function (): string {
-                $spec = $this->specification;
+        $spec = $this->specification;
 
-                if (! $spec) {
-                    return "Equipamento #{$this->pin}";
-                }
+        if (! $spec) {
+            return "Equipamento #{$this->pin}";
+        }
 
-                return trim("{$spec->name} {$spec->brand}");
-            }
-        );
+        return trim("{$spec->name} {$spec->brand}");
     }
 
-    protected function dailyPrice(): Attribute
+    public function getDailyPriceAttribute(): float
     {
-        return Attribute::make(
-            get: fn (): float => (float) ($this->specification?->time_price ?? 0.0),
-        );
+        return (float) ($this->specification?->time_price ?? 0.0);
     }
 }

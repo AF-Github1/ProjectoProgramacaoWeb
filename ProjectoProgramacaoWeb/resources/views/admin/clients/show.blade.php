@@ -31,13 +31,13 @@
 
         <div class="flex flex-wrap gap-2">
             @can('admin.force-edit-clients')
-                <x-button :href="route('admin.clients.edit', $client)" variant="primary">
+                <a href="{{ route('admin.clients.edit', $client) }}" class="btn btn-primary">
                     Editar dados do cliente
-                </x-button>
+                </a>
             @endcan
-            <x-button :href="route('admin.clients.index')" variant="ghost">
+            <a href="{{ route('admin.clients.index') }}" class="btn btn-ghost">
                 ← Lista de clientes
-            </x-button>
+            </a>
         </div>
     </div>
 
@@ -167,7 +167,7 @@
                             <td class="px-4 py-3"><x-badge :status="$rental->order_status" /></td>
                             <td class="px-4 py-3 text-right font-semibold"><x-price :amount="$rental->price ?? 0" /></td>
                             <td class="px-4 py-3 text-right">
-                                <x-button :href="route('admin.rentals.show', $rental)" variant="secondary" size="sm">Ver</x-button>
+                                <a href="{{ route('admin.rentals.show', $rental) }}" class="btn btn-secondary btn-sm">Ver</a>
                             </td>
                         </tr>
                     @endforeach
@@ -195,7 +195,7 @@
                             <td class="px-4 py-3 text-xs">{{ $order->type === 'extension' ? 'Prolongamento' : 'Assistência' }}</td>
                             <td class="px-4 py-3"><x-badge :status="$order->status" /></td>
                             <td class="px-4 py-3 text-right">
-                                <x-button :href="route('admin.orders.show', $order)" variant="secondary" size="sm">Ver</x-button>
+                                <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">Ver</a>
                             </td>
                         </tr>
                     @endforeach

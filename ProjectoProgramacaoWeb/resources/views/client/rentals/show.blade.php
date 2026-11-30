@@ -302,51 +302,39 @@
 
                 <div class="space-y-3">
                     @if ($canPay)
-                        <x-button :href="route('payment.create', $rental)" variant="primary" size="lg" class="w-full">
+                        <a href="{{ route('payment.create', $rental) }}" class="btn btn-primary btn-lg w-full">
                             Pagar agora
-                        </x-button>
+                        </a>
                     @endif
 
                     @if ($canExtend)
-                        <x-button
-                            :href="route('client.rentals.extend.create', $rental)"
-                            variant="primary"
-                            class="w-full"
+                        <a
+                            href="{{ route('client.rentals.extend.create', $rental) }}"
+                            class="btn btn-primary w-full"
                         >
                             Prolongar aluguer
-                        </x-button>
+                        </a>
                     @endif
 
                     @if ($canSupport)
-                        <x-button
-                            :href="route('client.rentals.support.create', $rental)"
-                            variant="secondary"
-                            class="w-full"
+                        <a
+                            href="{{ route('client.rentals.support.create', $rental) }}"
+                            class="btn btn-secondary w-full"
                         >
                             Pedir assistência técnica
-                        </x-button>
+                        </a>
                     @endif
 
                     @if ($canReturn)
-                        <x-button
-                            type="button"
-                            variant="ghost"
-                            class="w-full"
-                            data-modal-open="return-rental-modal"
-                        >
+                        <button type="button" data-modal-open="return-rental-modal" class="btn btn-ghost w-full">
                             Devolver equipamento
-                        </x-button>
+                        </button>
                     @endif
 
                     @if ($canCancel)
-                        <x-button
-                            type="button"
-                            variant="danger"
-                            class="w-full"
-                            data-modal-open="cancel-rental-modal"
-                        >
+                        <button type="button" data-modal-open="cancel-rental-modal" class="btn btn-danger w-full">
                             Cancelar aluguer
-                        </x-button>
+                        </button>
                     @endif
 
                     @if (! $canPay && ! $canCancel && ! $canExtend && ! $canSupport && ! $canReturn)

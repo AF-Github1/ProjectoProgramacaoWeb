@@ -29,96 +29,91 @@
                 @method('PUT')
 
                 <div>
-                    <x-label for="client-name" :required="true">Nome</x-label>
-                    <x-input
+                    <label for="client-name" class="form-label">Nome <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                    <input
                         id="client-name"
                         name="name"
                         type="text"
                         value="{{ old('name', $client->name) }}"
-                        :has-error="$errors->has('name')"
                         required
-                        class="mt-1.5"
-                    />
-                    <x-field-error name="name" />
+                        class="input mt-1.5 @error('name') input-error @enderror"
+                    >
+                    @error('name')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
-                    <x-label for="client-email" :required="true">E-mail</x-label>
-                    <x-input
+                    <label for="client-email" class="form-label">E-mail <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                    <input
                         id="client-email"
                         name="email"
                         type="email"
                         value="{{ old('email', $client->email) }}"
-                        :has-error="$errors->has('email')"
                         required
-                        class="mt-1.5"
-                    />
-                    <x-field-error name="email" />
+                        class="input mt-1.5 @error('email') input-error @enderror"
+                    >
+                    @error('email')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <x-label for="client-phone" :required="true">Telefone</x-label>
-                        <x-input
+                        <label for="client-phone" class="form-label">Telefone <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <input
                             id="client-phone"
                             name="phone"
                             type="text"
                             value="{{ old('phone', $client->phone) }}"
-                            :has-error="$errors->has('phone')"
                             required
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="phone" />
+                            class="input mt-1.5 @error('phone') input-error @enderror"
+                        >
+                        @error('phone')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <x-label for="client-address">Morada</x-label>
-                        <x-input
+                        <label for="client-address" class="form-label">Morada</label>
+                        <input
                             id="client-address"
                             name="address"
                             type="text"
                             value="{{ old('address', $client->address) }}"
-                            :has-error="$errors->has('address')"
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="address" />
+                            class="input mt-1.5 @error('address') input-error @enderror"
+                        >
+                        @error('address')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 border-t border-stone-200 pt-5 sm:grid-cols-2">
                     <div>
-                        <x-label for="client-password">Nova palavra-passe (opcional)</x-label>
-                        <x-input
+                        <label for="client-password" class="form-label">Nova palavra-passe (opcional)</label>
+                        <input
                             id="client-password"
                             name="password"
                             type="password"
                             autocomplete="new-password"
-                            :has-error="$errors->has('password')"
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="password" />
+                            class="input mt-1.5 @error('password') input-error @enderror"
+                        >
+                        @error('password')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <x-label for="client-password-confirmation">Confirmar palavra-passe</x-label>
-                        <x-input
+                        <label for="client-password-confirmation" class="form-label">Confirmar palavra-passe</label>
+                        <input
                             id="client-password-confirmation"
                             name="password_confirmation"
                             type="password"
                             autocomplete="new-password"
-                            class="mt-1.5"
-                        />
+                            class="input mt-1.5"
+                        >
                     </div>
                 </div>
 
                 <div class="flex items-center justify-between border-t border-stone-200 pt-5">
-                    <x-button :href="route('admin.clients.show', $client)" variant="ghost">
+                    <a href="{{ route('admin.clients.show', $client) }}" class="btn btn-ghost">
                         Cancelar
-                    </x-button>
+                    </a>
 
-                    <x-button type="submit" variant="primary" size="lg">
+                    <button type="submit" class="btn btn-primary btn-lg">
                         Guardar alterações
-                    </x-button>
+                    </button>
                 </div>
             </form>
         </x-card>

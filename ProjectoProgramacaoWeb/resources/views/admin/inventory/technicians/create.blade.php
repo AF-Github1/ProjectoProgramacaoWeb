@@ -9,8 +9,8 @@
                 @csrf
                 @include('admin.inventory.technicians._form')
                 <div class="flex justify-between border-t border-stone-200 pt-5">
-                    <x-button :href="route('admin.technicians.index')" variant="ghost">Cancelar</x-button>
-                    <x-button type="submit" variant="primary">Criar técnico</x-button>
+                    <a href="{{ route('admin.technicians.index') }}" class="btn btn-ghost">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Criar técnico</button>
                 </div>
             </form>
         </x-card>

@@ -8,9 +8,6 @@ use App\Models\Order;
 
 class ResolveOrderCommand implements Command, DescribesAdminAction
 {
-    /**
-     * @param  list<int>|null  $technicianIds
-     */
     public function __construct(
         private Order $order,
         private string $status,

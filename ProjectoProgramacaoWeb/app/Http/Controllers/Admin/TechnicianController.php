@@ -15,7 +15,7 @@ use Illuminate\View\View;
 class TechnicianController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(Request $request): View

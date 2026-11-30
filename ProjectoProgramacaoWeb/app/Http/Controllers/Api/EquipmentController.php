@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Builders\EquipmentSearchBuilder;
 use App\Enums\RentalStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\EquipmentRequest;
 use App\Http\Requests\CatalogFilterRequest;
 use App\Http\Resources\EquipmentResource;
 use App\Models\Equipment;
@@ -14,11 +13,12 @@ use App\Services\AvailabilityService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 
 class EquipmentController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(CatalogFilterRequest $request, AvailabilityService $availability): AnonymousResourceCollection
@@ -42,9 +42,9 @@ class EquipmentController extends Controller
         return new EquipmentResource($equipment->load(['specification', 'category', 'location']));
     }
 
-    public function store(EquipmentRequest $request): JsonResponse
+    public function store(Request $request): JsonResponse
     {
-        $equipment = Equipment::create($request->validated());
+        $equipment = Equipment::create($this->validateEquipment($request, true));
         $equipment->load(['specification', 'category', 'location']);
 
         $this->logger->log(
@@ -57,9 +57,9 @@ class EquipmentController extends Controller
             ->setStatusCode(201);
     }
 
-    public function update(EquipmentRequest $request, Equipment $equipment): EquipmentResource
+    public function update(Request $request, Equipment $equipment): EquipmentResource
     {
-        $equipment->update($request->validated());
+        $equipment->update($this->validateEquipment($request, false));
         $equipment->load(['specification', 'category', 'location']);
 
         $this->logger->log(
@@ -95,5 +95,26 @@ class EquipmentController extends Controller
         );
 
         return response()->json(['message' => 'Equipamento eliminado com sucesso.']);
+    }
+
+    private function validateEquipment(Request $request, bool $isCreate): array
+    {
+        $rules = [
+            'cat_code' => ['required', 'integer', 'exists:specification,cat_code'],
+            'id_category' => ['required', 'integer', 'exists:category,id_category'],
+            'id_location' => [
+                'required',
+                'integer',
+                Rule::exists('location', 'id_location')->where('type', 'warehouse'),
+            ],
+            'acquired_date' => ['required', 'date'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ];
+
+        if ($isCreate) {
+            $rules['pin'] = ['required', 'integer', 'min:1', 'unique:equipment,pin'];
+        }
+
+        return $request->validate($rules);
     }
 }

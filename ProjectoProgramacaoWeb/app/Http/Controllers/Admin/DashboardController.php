@@ -14,9 +14,8 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, DashboardStats $stats): View
+    public function index(Request $request, DashboardStats $stats): View
     {
-        /** @var Admin $admin */
         $admin = $request->user('admin');
 
         $categories = Category::query()->orderBy('name')->get();

@@ -31,9 +31,6 @@ class DashboardStats
         12 => 'dez',
     ];
 
-    /**
-     * @return list<string>
-     */
     private static function paidStatuses(): array
     {
         return [
@@ -43,9 +40,6 @@ class DashboardStats
         ];
     }
 
-    /**
-     * @return array{labels: list<string>, equipment_days: list<int>, rentals: list<int>}
-     */
     public function usageByMonth(?Client $client = null, int $months = 12, ?int $categoryId = null): array
     {
         $buckets = $this->monthBuckets($months);
@@ -98,9 +92,6 @@ class DashboardStats
         ];
     }
 
-    /**
-     * @return array{labels: list<string>, amounts: list<float>}
-     */
     public function spendByMonth(?Client $client = null, int $months = 12, ?int $categoryId = null): array
     {
         $buckets = $this->monthBuckets($months);
@@ -136,9 +127,6 @@ class DashboardStats
         ];
     }
 
-    /**
-     * @return array{week: float, month: float, year: float, total: float}
-     */
     public function averageSpend(?Client $client = null): array
     {
         $paidRentals = $this->paidRentals($client);
@@ -157,7 +145,6 @@ class DashboardStats
             2
         );
 
-        /** @var ?Carbon $first */
         $first = null;
         foreach ($paidRentals as $rental) {
             if ($rental->rental_date === null) {
@@ -196,7 +183,6 @@ class DashboardStats
     }
 
     /**
-     * @return array{
      *     active: int,
      *     reserved: int,
      *     pending_payment: int,
@@ -308,9 +294,6 @@ class DashboardStats
         ))->withQueryString();
     }
 
-    /**
-     * @return array{total: int, available: int, rented: int, maintenance: int}
-     */
     public function fleetCounts(?int $categoryId = null): array
     {
         $total = Equipment::query()
@@ -363,9 +346,6 @@ class DashboardStats
         ];
     }
 
-    /**
-     * @return array{this_month: float, last_12_months: float}
-     */
     public function revenueSummary(?int $categoryId = null): array
     {
         $spend = $this->spendByMonth(null, 12, $categoryId);
@@ -377,9 +357,6 @@ class DashboardStats
         ];
     }
 
-    /**
-     * @return array{labels: list<string>, equipment_days: list<int>}
-     */
     public function topCategoriesByEquipmentDays(int $limit = 5, int $months = 12): array
     {
         $buckets = $this->monthBuckets($months);
@@ -391,7 +368,6 @@ class DashboardStats
             ->whereIn('order_status', self::paidStatuses())
             ->get();
 
-        /** @var array<string, int> $daysByCategory */
         $daysByCategory = [];
 
         foreach ($rentals as $rental) {
@@ -499,9 +475,6 @@ class DashboardStats
         ))->withQueryString();
     }
 
-    /**
-     * @return Collection<int, RentalRecord>
-     */
     private function paidRentals(?Client $client, ?int $categoryId = null): Collection
     {
         return RentalRecord::query()
@@ -512,9 +485,6 @@ class DashboardStats
             ->get();
     }
 
-    /**
-     * @return list<array{key: string, label: string, start: Carbon, end: Carbon}>
-     */
     private function monthBuckets(int $months): array
     {
         $months = max(1, $months);

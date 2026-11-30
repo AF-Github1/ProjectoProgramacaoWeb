@@ -96,13 +96,12 @@
                             </div>
 
                             @if ($canManageInventory)
-                                <x-button
-                                    :href="route('admin.equipment.edit', $equipment)"
-                                    variant="secondary"
-                                    size="sm"
+                                <a
+                                    href="{{ route('admin.equipment.edit', $equipment) }}"
+                                    class="btn btn-secondary btn-sm"
                                 >
                                     Editar
-                                </x-button>
+                                </a>
                             @endif
                         </div>
                     </div>
@@ -256,36 +255,34 @@
                     {{-- Check availability form (GET) --}}
                     <form action="{{ route('catalog.show', $equipment) }}" method="GET" class="space-y-4">
                         <div>
-                            <x-label for="rent-from" :required="true">Data de início</x-label>
-                            <x-input
+                            <label for="rent-from" class="form-label">Data de início <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                            <input
                                 id="rent-from"
                                 name="from"
                                 type="date"
                                 min="{{ now()->toDateString() }}"
                                 value="{{ old('from', $from) }}"
-                                :has-error="$errors->has('from')"
-                                class="mt-1.5"
-                            />
-                            <x-field-error name="from" />
+                                class="input mt-1.5 @error('from') input-error @enderror"
+                            >
+                            @error('from')<p class="form-error">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
-                            <x-label for="rent-until" :required="true">Data de devolução</x-label>
-                            <x-input
+                            <label for="rent-until" class="form-label">Data de devolução <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                            <input
                                 id="rent-until"
                                 name="until"
                                 type="date"
                                 min="{{ now()->toDateString() }}"
                                 value="{{ old('until', $until) }}"
-                                :has-error="$errors->has('until')"
-                                class="mt-1.5"
-                            />
-                            <x-field-error name="until" />
+                                class="input mt-1.5 @error('until') input-error @enderror"
+                            >
+                            @error('until')<p class="form-error">{{ $message }}</p>@enderror
                         </div>
 
-                        <x-button type="submit" variant="secondary" class="w-full">
+                        <button type="submit" class="btn btn-secondary w-full">
                             Verificar disponibilidade
-                        </x-button>
+                        </button>
                     </form>
 
                     {{-- Availability check feedback & estimate --}}
@@ -347,25 +344,18 @@
                                     <input type="hidden" name="until" value="{{ $until }}">
                                 @endif
 
-                                <x-button
+                                <button
                                     type="submit"
-                                    variant="primary"
-                                    size="lg"
-                                    class="w-full"
-                                    :disabled="$checkedAvailability === false"
+                                    @disabled($checkedAvailability === false)
+                                    class="btn btn-primary btn-lg w-full"
                                 >
                                     Adicionar ao carrinho
-                                </x-button>
+                                </button>
                             </form>
                         @else
-                            <x-button
-                                :href="route('login')"
-                                variant="primary"
-                                size="lg"
-                                class="w-full"
-                            >
+                            <a href="{{ route('login') }}" class="btn btn-primary btn-lg w-full">
                                 Entrar para alugar
-                            </x-button>
+                            </a>
                             <p class="mt-2 text-center text-xs text-ink-muted">
                                 Inicie sessão como cliente para reservar este equipamento.
                             </p>
@@ -384,13 +374,12 @@
                     </p>
                     @if ($canManageInventory)
                         <div class="mt-4">
-                            <x-button
-                                :href="route('admin.equipment.edit', $equipment)"
-                                variant="secondary"
-                                class="w-full"
+                            <a
+                                href="{{ route('admin.equipment.edit', $equipment) }}"
+                                class="btn btn-secondary w-full"
                             >
                                 Editar equipamento
-                            </x-button>
+                            </a>
                         </div>
                     @endif
                 </x-card>

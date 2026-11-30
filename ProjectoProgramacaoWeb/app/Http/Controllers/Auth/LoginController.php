@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Auth\LoginRequest;
 use App\Models\Admin;
 use App\Services\AdminActionLogger;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -14,15 +14,26 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
-    public function __construct(private readonly AdminActionLogger $logger) {}
+    private AdminActionLogger $logger;
+
+    public function __construct(AdminActionLogger $logger)
+    {
+        $this->logger = $logger;
+    }
 
     public function create(): View
     {
         return view('auth.login');
     }
 
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
+        $request->validate([
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string'],
+            'remember' => ['nullable', 'boolean'],
+        ]);
+
         $throttleKey = Str::transliterate(
             Str::lower($request->string('email')->toString()).'|'.$request->ip()
         );
@@ -68,10 +79,7 @@ class LoginController extends Controller
             ->onlyInput('email');
     }
 
-    /**
-     * @param  list<string>  $forbiddenPrefixes
-     */
-    private function discardCrossRoleIntended(LoginRequest $request, array $forbiddenPrefixes): void
+    private function discardCrossRoleIntended(Request $request, array $forbiddenPrefixes): void
     {
         $intended = $request->session()->get('url.intended');
 

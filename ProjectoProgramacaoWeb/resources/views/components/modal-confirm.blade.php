@@ -23,14 +23,14 @@
         <p class="mt-4 text-sm text-ink-muted">{{ $message }}</p>
 
         <div class="mt-6 flex items-center justify-end gap-3">
-            <x-button variant="ghost" data-modal-close>{{ $cancelLabel }}</x-button>
+            <button type="button" data-modal-close class="btn btn-ghost">{{ $cancelLabel }}</button>
 
             <form method="POST" action="{{ $action }}">
                 @csrf
                 @if (strtoupper($method) !== 'POST')
                     @method($method)
                 @endif
-                <x-button type="submit" variant="danger">{{ $confirmLabel }}</x-button>
+                <button type="submit" class="btn btn-danger">{{ $confirmLabel }}</button>
             </form>
         </div>
     </div>

@@ -15,8 +15,8 @@
                 @csrf
                 @include('admin.inventory.specifications._form')
                 <div class="flex justify-between border-t border-stone-200 pt-5">
-                    <x-button :href="route('admin.specifications.index')" variant="ghost">Cancelar</x-button>
-                    <x-button type="submit" variant="primary">Criar especificação</x-button>
+                    <a href="{{ route('admin.specifications.index') }}" class="btn btn-ghost">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Criar especificação</button>
                 </div>
             </form>
         </x-card>

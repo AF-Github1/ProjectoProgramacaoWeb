@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 class TechnicianController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(): AnonymousResourceCollection

@@ -39,64 +39,61 @@
 
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                            <x-label for="support-type" :required="true">Tipo de assistência</x-label>
-                            <x-select
+                            <label for="support-type" class="form-label">Tipo de assistência <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                            <select
                                 id="support-type"
                                 name="support_type"
-                                :has-error="$errors->has('support_type')"
                                 required
-                                class="mt-1.5"
+                                class="input mt-1.5 @error('support_type') input-error @enderror"
                             >
                                 @foreach ($supportTypes as $value => $label)
                                     <option value="{{ $value }}" @selected(old('support_type', 'avaria') === $value)>
                                         {{ $label }}
                                     </option>
                                 @endforeach
-                            </x-select>
-                            <x-field-error name="support_type" />
+                            </select>
+                            @error('support_type')<p class="form-error">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
-                            <x-label for="support-technicians" :required="true">Técnicos pretendidos</x-label>
-                            <x-select
+                            <label for="support-technicians" class="form-label">Técnicos pretendidos <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                            <select
                                 id="support-technicians"
                                 name="technicians_requested"
-                                :has-error="$errors->has('technicians_requested')"
                                 required
-                                class="mt-1.5"
+                                class="input mt-1.5 @error('technicians_requested') input-error @enderror"
                             >
                                 @foreach ([1 => '1 técnico', 2 => '2 técnicos', 3 => '3 técnicos'] as $count => $label)
                                     <option value="{{ $count }}" @selected((int) old('technicians_requested', 1) === $count)>
                                         {{ $label }}
                                     </option>
                                 @endforeach
-                            </x-select>
-                            <x-field-error name="technicians_requested" />
+                            </select>
+                            @error('technicians_requested')<p class="form-error">{{ $message }}</p>@enderror
                         </div>
                     </div>
 
                     <div>
-                        <x-label for="support-description" :required="true">Descrição do problema ou pedido</x-label>
-                        <x-textarea
+                        <label for="support-description" class="form-label">Descrição do problema ou pedido <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <textarea
                             id="support-description"
                             name="description"
                             rows="5"
                             placeholder="Descreva o problema detetado, sintomas ou tipo de apoio necessário na obra (mínimo 10 caracteres)..."
-                            :has-error="$errors->has('description')"
                             required
-                            class="mt-1.5"
-                        >{{ old('description') }}</x-textarea>
-                        <x-field-error name="description" />
+                            class="input mt-1.5 @error('description') input-error @enderror"
+                        >{{ old('description') }}</textarea>
+                        @error('description')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div class="flex items-center justify-between border-t border-stone-200 pt-5">
-                        <x-button :href="route('client.rentals.show', $rental)" variant="ghost">
+                        <a href="{{ route('client.rentals.show', $rental) }}" class="btn btn-ghost">
                             Cancelar
-                        </x-button>
+                        </a>
 
-                        <x-button type="submit" variant="primary" size="lg">
+                        <button type="submit" class="btn btn-primary btn-lg">
                             Submeter pedido de assistência
-                        </x-button>
+                        </button>
                     </div>
                 </form>
             </x-card>

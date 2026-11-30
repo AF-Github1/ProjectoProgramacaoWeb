@@ -26,35 +26,35 @@
 
         <form method="GET" action="{{ route('admin.orders.index') }}" class="flex flex-wrap items-end gap-2">
             <div>
-                <x-label for="order-category">Categoria</x-label>
-                <x-select id="order-category" name="category" class="mt-1 w-52">
+                <label for="order-category" class="form-label">Categoria</label>
+                <select id="order-category" name="category" class="input mt-1 w-52">
                     <option value="">Todas as categorias</option>
                     @foreach ($categories as $cat)
                         <option value="{{ $cat->id_category }}" @selected($filters['category'] === $cat->id_category)>
                             {{ $cat->name }}
                         </option>
                     @endforeach
-                </x-select>
+                </select>
             </div>
 
             <div>
-                <x-label for="order-type">Tipo</x-label>
-                <x-select id="order-type" name="type" class="mt-1 w-40">
+                <label for="order-type" class="form-label">Tipo</label>
+                <select id="order-type" name="type" class="input mt-1 w-40">
                     <option value="">Todos</option>
                     <option value="support" @selected($filters['type'] === 'support')>Assistência</option>
                     <option value="extension" @selected($filters['type'] === 'extension')>Prolongamento</option>
-                </x-select>
+                </select>
             </div>
 
             <div>
-                <x-label for="order-status">Estado</x-label>
-                <x-select id="order-status" name="status" class="mt-1 w-40">
+                <label for="order-status" class="form-label">Estado</label>
+                <select id="order-status" name="status" class="input mt-1 w-40">
                     <option value="">Todos</option>
                     <option value="pending" @selected($filters['status'] === 'pending')>Pendente</option>
                     <option value="approved" @selected($filters['status'] === 'approved')>Aprovado</option>
                     <option value="completed" @selected($filters['status'] === 'completed')>Concluído</option>
                     <option value="rejected" @selected($filters['status'] === 'rejected')>Rejeitado</option>
-                </x-select>
+                </select>
             </div>
 
             @if ($admin->isFull())
@@ -70,8 +70,8 @@
                 </label>
             @endif
 
-            <x-button type="submit" variant="primary" size="sm">Filtrar</x-button>
-            <x-button :href="route('admin.orders.index')" variant="ghost" size="sm">Limpar</x-button>
+            <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+            <a href="{{ route('admin.orders.index') }}" class="btn btn-ghost btn-sm">Limpar</a>
         </form>
     </div>
 
@@ -187,17 +187,17 @@
                                     @if (! $claimedByMe)
                                         <form method="POST" action="{{ route('admin.tickets.orders.claim', $order) }}">
                                             @csrf
-                                            <x-button type="submit" variant="primary" size="sm">Assumir</x-button>
+                                            <button type="submit" class="btn btn-primary btn-sm">Assumir</button>
                                         </form>
                                     @else
                                         <form method="POST" action="{{ route('admin.tickets.orders.release', $order) }}">
                                             @csrf
-                                            <x-button type="submit" variant="ghost" size="sm">Libertar</x-button>
+                                            <button type="submit" class="btn btn-ghost btn-sm">Libertar</button>
                                         </form>
                                     @endif
                                 @endcan
                             @endif
-                            <x-button :href="route('admin.orders.show', $order)" variant="secondary" size="sm">Gerir</x-button>
+                            <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">Gerir</a>
                         </div>
                     </td>
                 </tr>

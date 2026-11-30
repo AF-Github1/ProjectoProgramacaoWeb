@@ -17,10 +17,10 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <form method="GET" action="{{ route('admin.admins.index') }}" class="flex gap-2">
-                <x-input name="q" type="search" value="{{ $q }}" placeholder="Nome ou e-mail..." class="w-56" />
-                <x-button type="submit" variant="secondary" size="sm">Pesquisar</x-button>
+                <input name="q" type="search" value="{{ $q }}" placeholder="Nome ou e-mail..." class="input w-56">
+                <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
             </form>
-            <x-button :href="route('admin.admins.create')" variant="primary" size="sm">+ Novo administrador</x-button>
+            <a href="{{ route('admin.admins.create') }}" class="btn btn-primary btn-sm">+ Novo administrador</a>
         </div>
     </div>
 
@@ -47,9 +47,9 @@
                 </td>
                 <td class="whitespace-nowrap px-4 py-3 text-right">
                     <div class="inline-flex items-center gap-2">
-                        <x-button :href="route('admin.admins.edit', $item)" variant="secondary" size="sm">Editar</x-button>
+                        <a href="{{ route('admin.admins.edit', $item) }}" class="btn btn-secondary btn-sm">Editar</a>
                         @if ((int) $item->id_admin !== (int) $currentAdminId)
-                            <x-button type="button" variant="danger" size="sm" data-modal-open="del-admin-{{ $item->id_admin }}">Eliminar</x-button>
+                            <button type="button" data-modal-open="del-admin-{{ $item->id_admin }}" class="btn btn-danger btn-sm">Eliminar</button>
                         @endif
                     </div>
                 </td>

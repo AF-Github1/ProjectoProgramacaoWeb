@@ -18,35 +18,35 @@
 
     <form method="GET" action="{{ route('admin.actions.index') }}" class="card mb-6 grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
         <div>
-            <x-label for="act-admin">Administrador</x-label>
-            <x-select id="act-admin" name="admin" class="mt-1.5">
+            <label for="act-admin" class="form-label">Administrador</label>
+            <select id="act-admin" name="admin" class="input mt-1.5">
                 <option value="">Todos</option>
                 @foreach ($admins as $adm)
                     <option value="{{ $adm->id_admin }}" @selected((string) $filters['admin'] === (string) $adm->id_admin)>
                         {{ $adm->name }}
                     </option>
                 @endforeach
-            </x-select>
+            </select>
         </div>
 
         <div>
-            <x-label for="act-from">De</x-label>
-            <x-input id="act-from" name="from" type="date" value="{{ $filters['from'] }}" class="mt-1.5" />
+            <label for="act-from" class="form-label">De</label>
+            <input id="act-from" name="from" type="date" value="{{ $filters['from'] }}" class="input mt-1.5">
         </div>
 
         <div>
-            <x-label for="act-until">Até</x-label>
-            <x-input id="act-until" name="until" type="date" value="{{ $filters['until'] }}" class="mt-1.5" />
+            <label for="act-until" class="form-label">Até</label>
+            <input id="act-until" name="until" type="date" value="{{ $filters['until'] }}" class="input mt-1.5">
         </div>
 
         <div>
-            <x-label for="act-q">Pesquisa na descrição</x-label>
-            <x-input id="act-q" name="q" type="search" value="{{ $filters['q'] }}" placeholder="PIN, motivo, cliente..." class="mt-1.5" />
+            <label for="act-q" class="form-label">Pesquisa na descrição</label>
+            <input id="act-q" name="q" type="search" value="{{ $filters['q'] }}" placeholder="PIN, motivo, cliente..." class="input mt-1.5">
         </div>
 
         <div class="flex items-end gap-2">
-            <x-button type="submit" variant="primary" size="sm" class="flex-1">Filtrar</x-button>
-            <x-button :href="route('admin.actions.index')" variant="ghost" size="sm">Limpar</x-button>
+            <button type="submit" class="btn btn-primary btn-sm flex-1">Filtrar</button>
+            <a href="{{ route('admin.actions.index') }}" class="btn btn-ghost btn-sm">Limpar</a>
         </div>
     </form>
 

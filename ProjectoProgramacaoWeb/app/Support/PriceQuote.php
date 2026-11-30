@@ -2,23 +2,36 @@
 
 namespace App\Support;
 
-readonly class PriceQuote
+class PriceQuote
 {
-    /**
-     * @param  array<int, array{pin: int, name: string, daily: float, subtotal: float, discount: float, delivery: float, total: float}>  $lines
-     */
-    public function __construct(
-        public int $days,
-        public array $lines,
-        public float $subtotal,
-        public float $discount,
-        public float $delivery,
-        public float $total,
-    ) {}
+    public int $days;
 
-    /**
-     * @return array{days: int, lines: array<int, array{pin: int, name: string, daily: float, subtotal: float, discount: float, delivery: float, total: float}>, subtotal: float, discount: float, delivery: float, total: float}
-     */
+    public array $lines;
+
+    public float $subtotal;
+
+    public float $discount;
+
+    public float $delivery;
+
+    public float $total;
+
+    public function __construct(
+        int $days,
+        array $lines,
+        float $subtotal,
+        float $discount,
+        float $delivery,
+        float $total,
+    ) {
+        $this->days = $days;
+        $this->lines = $lines;
+        $this->subtotal = $subtotal;
+        $this->discount = $discount;
+        $this->delivery = $delivery;
+        $this->total = $total;
+    }
+
     public function toArray(): array
     {
         return [

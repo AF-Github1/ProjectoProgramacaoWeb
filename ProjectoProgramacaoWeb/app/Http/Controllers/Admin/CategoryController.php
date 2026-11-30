@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\CategoryRequest;
 use App\Models\Category;
 use App\Services\AdminActionLogger;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +13,7 @@ use Illuminate\View\View;
 class CategoryController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(Request $request): View
@@ -39,9 +38,16 @@ class CategoryController extends Controller
         return view('admin.inventory.categories.create');
     }
 
-    public function store(CategoryRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $category = Category::create($request->validated());
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'name.required' => 'Indique o nome da categoria.',
+        ]);
+
+        $category = Category::create($validated);
         Cache::forget('nav.categories');
 
         $this->logger->log(
@@ -70,9 +76,16 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function update(CategoryRequest $request, Category $category): RedirectResponse
+    public function update(Request $request, Category $category): RedirectResponse
     {
-        $category->update($request->validated());
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'name.required' => 'Indique o nome da categoria.',
+        ]);
+
+        $category->update($validated);
         Cache::forget('nav.categories');
 
         $this->logger->log(

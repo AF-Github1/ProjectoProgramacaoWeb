@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function __construct(private readonly AdminActionLogger $logger) {}
+    public function __construct(private AdminActionLogger $logger) {}
 
     public function login(Request $request): JsonResponse
     {

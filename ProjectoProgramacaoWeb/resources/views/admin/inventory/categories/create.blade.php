@@ -9,8 +9,8 @@
                 @csrf
                 @include('admin.inventory.categories._form')
                 <div class="flex justify-between border-t border-stone-200 pt-5">
-                    <x-button :href="route('admin.categories.index')" variant="ghost">Cancelar</x-button>
-                    <x-button type="submit" variant="primary">Criar categoria</x-button>
+                    <a href="{{ route('admin.categories.index') }}" class="btn btn-ghost">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Criar categoria</button>
                 </div>
             </form>
         </x-card>

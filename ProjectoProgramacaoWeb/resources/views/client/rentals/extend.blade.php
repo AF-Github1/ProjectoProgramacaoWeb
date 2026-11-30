@@ -41,26 +41,25 @@
 
                 <form method="GET" action="{{ route('client.rentals.extend.create', $rental) }}" class="flex flex-col gap-4 sm:flex-row sm:items-end">
                     <div class="flex-1">
-                        <x-label for="extend-new-until" :required="true">Nova data de devolução</x-label>
-                        <x-input
+                        <label for="extend-new-until" class="form-label">Nova data de devolução <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <input
                             id="extend-new-until"
                             name="new_until"
                             type="date"
                             min="{{ $minNewUntil }}"
                             value="{{ $selectedDate }}"
-                            :has-error="$errors->has('new_until') || filled($dateError)"
                             required
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="new_until" />
+                            class="input mt-1.5 {{ ($errors->has('new_until') || filled($dateError)) ? 'input-error' : '' }}"
+                        >
+                        @error('new_until')<p class="form-error">{{ $message }}</p>@enderror
                         @if ($dateError)
                             <p class="mt-1 text-xs font-medium text-status-overdue">{{ $dateError }}</p>
                         @endif
                     </div>
 
-                    <x-button type="submit" variant="secondary">
+                    <button type="submit" class="btn btn-secondary">
                         Calcular
-                    </x-button>
+                    </button>
                 </form>
             </x-card>
 
@@ -125,13 +124,13 @@
                         ])
 
                         <div class="flex flex-col gap-3 border-t border-stone-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                            <x-button :href="route('client.rentals.show', $rental)" variant="ghost">
+                            <a href="{{ route('client.rentals.show', $rental) }}" class="btn btn-ghost">
                                 Cancelar
-                            </x-button>
+                            </a>
 
-                            <x-button type="submit" variant="primary" size="lg">
+                            <button type="submit" class="btn btn-primary btn-lg">
                                 Confirmar prolongamento (<x-price :amount="$quote->total" />)
-                            </x-button>
+                            </button>
                         </div>
                     </form>
                 </x-card>

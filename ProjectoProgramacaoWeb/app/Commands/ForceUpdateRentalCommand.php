@@ -12,7 +12,6 @@ use Illuminate\Support\Str;
 
 class ForceUpdateRentalCommand implements Command, DescribesAdminAction
 {
-    /** @var list<string> */
     private const ALLOWED_FIELDS = [
         'rental_date',
         'max_return_date',
@@ -22,12 +21,8 @@ class ForceUpdateRentalCommand implements Command, DescribesAdminAction
         'description',
     ];
 
-    /** @var list<string> */
     private array $diffs = [];
 
-    /**
-     * @param  array<string, mixed>  $changes
-     */
     public function __construct(
         private RentalRecord $rental,
         private array $changes,

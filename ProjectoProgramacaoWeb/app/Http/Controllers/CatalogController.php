@@ -15,8 +15,8 @@ use Illuminate\View\View;
 class CatalogController extends Controller
 {
     public function __construct(
-        private readonly AvailabilityService $availability,
-        private readonly PricingCalculator $pricing,
+        private AvailabilityService $availability,
+        private PricingCalculator $pricing,
     ) {}
 
     public function index(CatalogFilterRequest $request): View

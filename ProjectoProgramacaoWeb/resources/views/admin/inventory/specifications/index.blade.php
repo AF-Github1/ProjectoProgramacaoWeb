@@ -15,11 +15,11 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <form method="GET" action="{{ route('admin.specifications.index') }}" class="flex gap-2">
-                <x-input name="q" type="search" value="{{ $q }}" placeholder="Código, modelo ou marca..." class="w-56" />
-                <x-button type="submit" variant="secondary" size="sm">Pesquisar</x-button>
+                <input name="q" type="search" value="{{ $q }}" placeholder="Código, modelo ou marca..." class="input w-56">
+                <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
             </form>
             @can('admin.manage-inventory')
-                <x-button :href="route('admin.specifications.create')" variant="primary" size="sm">+ Nova especificação</x-button>
+                <a href="{{ route('admin.specifications.create') }}" class="btn btn-primary btn-sm">+ Nova especificação</a>
             @endcan
         </div>
     </div>
@@ -47,10 +47,10 @@
                     <td class="px-4 py-3 text-right font-semibold"><x-price :amount="$spec->time_price" /></td>
                     <td class="whitespace-nowrap px-4 py-3 text-right">
                         <div class="inline-flex items-center gap-2">
-                            <x-button :href="route('admin.specifications.show', $spec)" variant="secondary" size="sm">Ver</x-button>
+                            <a href="{{ route('admin.specifications.show', $spec) }}" class="btn btn-secondary btn-sm">Ver</a>
                             @can('admin.manage-inventory')
-                                <x-button :href="route('admin.specifications.edit', $spec)" variant="ghost" size="sm">Editar</x-button>
-                                <x-button type="button" variant="danger" size="sm" data-modal-open="del-spec-{{ $spec->cat_code }}">Eliminar</x-button>
+                                <a href="{{ route('admin.specifications.edit', $spec) }}" class="btn btn-ghost btn-sm">Editar</a>
+                                <button type="button" data-modal-open="del-spec-{{ $spec->cat_code }}" class="btn btn-danger btn-sm">Eliminar</button>
                             @endcan
                         </div>
                     </td>

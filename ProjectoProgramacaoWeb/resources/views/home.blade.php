@@ -33,56 +33,56 @@
             >
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
                     <div class="lg:col-span-2">
-                        <x-label for="hero-q">Equipamento ou palavra-chave</x-label>
-                        <x-input
+                        <label for="hero-q" class="form-label">Equipamento ou palavra-chave</label>
+                        <input
                             id="hero-q"
                             name="q"
                             type="text"
                             placeholder="Ex.: Escavadora, Komatsu, Gerador..."
-                            class="mt-1.5"
-                        />
+                            class="input mt-1.5"
+                        >
                     </div>
 
                     <div>
-                        <x-label for="hero-category">Categoria</x-label>
-                        <x-select id="hero-category" name="category" class="mt-1.5">
+                        <label for="hero-category" class="form-label">Categoria</label>
+                        <select id="hero-category" name="category" class="input mt-1.5">
                             <option value="">Todas as categorias</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id_category }}">{{ $category->name }}</option>
                             @endforeach
-                        </x-select>
+                        </select>
                     </div>
 
                     <div>
-                        <x-label for="hero-location">Armazém</x-label>
-                        <x-select id="hero-location" name="location" class="mt-1.5">
+                        <label for="hero-location" class="form-label">Armazém</label>
+                        <select id="hero-location" name="location" class="input mt-1.5">
                             <option value="">Todos os armazéns</option>
                             @foreach ($warehouses as $warehouse)
                                 <option value="{{ $warehouse->id_location }}">{{ $warehouse->name ?? $warehouse->address }}</option>
                             @endforeach
-                        </x-select>
+                        </select>
                     </div>
 
                     <div>
-                        <x-label for="hero-from">De</x-label>
-                        <x-input
+                        <label for="hero-from" class="form-label">De</label>
+                        <input
                             id="hero-from"
                             name="from"
                             type="date"
                             min="{{ now()->toDateString() }}"
-                            class="mt-1.5"
-                        />
+                            class="input mt-1.5"
+                        >
                     </div>
 
                     <div>
-                        <x-label for="hero-until">Até</x-label>
-                        <x-input
+                        <label for="hero-until" class="form-label">Até</label>
+                        <input
                             id="hero-until"
                             name="until"
                             type="date"
                             min="{{ now()->toDateString() }}"
-                            class="mt-1.5"
-                        />
+                            class="input mt-1.5"
+                        >
                     </div>
                 </div>
 
@@ -90,9 +90,9 @@
                     <p class="text-xs text-ink-muted">
                         Descontos automáticos: <strong class="text-ink">10%</strong> a partir de 7 dias · <strong class="text-ink">25%</strong> a partir de 28 dias.
                     </p>
-                    <x-button type="submit" variant="primary" size="lg">
+                    <button type="submit" class="btn btn-primary btn-lg">
                         Pesquisar disponibilidade
-                    </x-button>
+                    </button>
                 </div>
             </form>
         </div>
@@ -231,13 +231,13 @@
             </div>
             <div class="shrink-0">
                 @if (auth('admin')->check())
-                    <x-button :href="route('admin.dashboard')" variant="primary" size="lg">
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-primary btn-lg">
                         Gerir pedidos
-                    </x-button>
+                    </a>
                 @else
-                    <x-button :href="$supportUrl" variant="primary" size="lg">
+                    <a href="{{ $supportUrl }}" class="btn btn-primary btn-lg">
                         Pedir assistência técnica
-                    </x-button>
+                    </a>
                 @endif
             </div>
         </div>

@@ -31,9 +31,9 @@
             </p>
         </div>
 
-        <x-button :href="route('admin.orders.index')" variant="ghost">
+        <a href="{{ route('admin.orders.index') }}" class="btn btn-ghost">
             ← Voltar aos pedidos
-        </x-button>
+        </a>
     </div>
 
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -107,19 +107,19 @@
                         @method('PUT')
 
                         <div>
-                            <x-label for="resolve-status" :required="true">Estado</x-label>
-                            <x-select id="resolve-status" name="status" :has-error="$errors->has('status')" required class="mt-1.5">
+                            <label for="resolve-status" class="form-label">Estado <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                            <select id="resolve-status" name="status" required class="input mt-1.5 @error('status') input-error @enderror">
                                 <option value="pending" @selected(old('status', $order->status) === 'pending')>Pendente</option>
                                 <option value="approved" @selected(old('status', $order->status) === 'approved')>Aprovado</option>
                                 <option value="completed" @selected(old('status', $order->status) === 'completed')>Concluído</option>
                                 <option value="rejected" @selected(old('status', $order->status) === 'rejected')>Rejeitado</option>
-                            </x-select>
-                            <x-field-error name="status" />
+                            </select>
+                            @error('status')<p class="form-error">{{ $message }}</p>@enderror
                         </div>
 
                         @if ($order->type === 'support')
                             <div>
-                                <x-label for="resolve-technicians">Atribuir / reatribuir técnicos</x-label>
+                                <label for="resolve-technicians" class="form-label">Atribuir / reatribuir técnicos</label>
                                 <select
                                     id="resolve-technicians"
                                     name="technicians[]"
@@ -142,13 +142,13 @@
                                 <p class="mt-1 text-xs text-ink-muted">
                                     Segure Ctrl/Cmd para selecionar vários técnicos. O primeiro selecionado fica como responsável.
                                 </p>
-                                <x-field-error name="technicians" />
+                                @error('technicians')<p class="form-error">{{ $message }}</p>@enderror
                             </div>
                         @endif
 
-                        <x-button type="submit" variant="primary" class="w-full">
+                        <button type="submit" class="btn btn-primary w-full">
                             Guardar atualização
-                        </x-button>
+                        </button>
                     </form>
                 @else
                     <p class="text-sm text-ink-muted">

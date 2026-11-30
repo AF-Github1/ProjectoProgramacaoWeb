@@ -29,9 +29,6 @@ class CheckoutRequest extends FormRequest
             || $this->filled('worksite_name');
     }
 
-    /**
-     * @return array<string, array<int, mixed>>
-     */
     public function rules(): array
     {
         $clientId = $this->user('client')?->id_user;
@@ -62,9 +59,6 @@ class CheckoutRequest extends FormRequest
         return $rules;
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function attributes(): array
     {
         return [
@@ -79,9 +73,6 @@ class CheckoutRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

@@ -37,33 +37,31 @@
 
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                            <x-label for="checkout-from" :required="true">Data de início</x-label>
-                            <x-input
+                            <label for="checkout-from" class="form-label">Data de início <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                            <input
                                 id="checkout-from"
                                 name="from"
                                 type="date"
                                 min="{{ now()->toDateString() }}"
                                 value="{{ $currentFrom }}"
-                                :has-error="$errors->has('from')"
                                 required
-                                class="mt-1.5"
-                            />
-                            <x-field-error name="from" />
+                                class="input mt-1.5 @error('from') input-error @enderror"
+                            >
+                            @error('from')<p class="form-error">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
-                            <x-label for="checkout-until" :required="true">Data prevista de devolução</x-label>
-                            <x-input
+                            <label for="checkout-until" class="form-label">Data prevista de devolução <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                            <input
                                 id="checkout-until"
                                 name="until"
                                 type="date"
                                 min="{{ now()->toDateString() }}"
                                 value="{{ $currentUntil }}"
-                                :has-error="$errors->has('until')"
                                 required
-                                class="mt-1.5"
-                            />
-                            <x-field-error name="until" />
+                                class="input mt-1.5 @error('until') input-error @enderror"
+                            >
+                            @error('until')<p class="form-error">{{ $message }}</p>@enderror
                         </div>
                     </div>
                 </x-card>
@@ -111,12 +109,11 @@
                             </label>
 
                             <div class="mt-3 pl-7">
-                                <x-label for="checkout-worksite">Obra guardada</x-label>
-                                <x-select
+                                <label for="checkout-worksite" class="form-label">Obra guardada</label>
+                                <select
                                     id="checkout-worksite"
                                     name="id_location"
-                                    :has-error="$errors->has('id_location')"
-                                    class="mt-1.5"
+                                    class="input mt-1.5 @error('id_location') input-error @enderror"
                                 >
                                     <option value="">— Selecione uma obra —</option>
                                     @foreach ($worksites as $worksite)
@@ -127,8 +124,8 @@
                                             {{ $worksite->name }} — {{ $worksite->address }}
                                         </option>
                                     @endforeach
-                                </x-select>
-                                <x-field-error name="id_location" />
+                                </select>
+                                @error('id_location')<p class="form-error">{{ $message }}</p>@enderror
 
                                 @if ($worksites->isEmpty())
                                     <p class="mt-1.5 text-xs text-ink-muted">
@@ -159,54 +156,50 @@
 
                             <div class="mt-4 grid grid-cols-1 gap-4 pl-7 sm:grid-cols-2">
                                 <div class="sm:col-span-2">
-                                    <x-label for="checkout-worksite-name">Nome da obra</x-label>
-                                    <x-input
+                                    <label for="checkout-worksite-name" class="form-label">Nome da obra</label>
+                                    <input
                                         id="checkout-worksite-name"
                                         name="worksite_name"
                                         type="text"
                                         value="{{ old('worksite_name', request('worksite_name')) }}"
                                         placeholder="Ex.: Obra Residencial Laranjeiras"
-                                        :has-error="$errors->has('worksite_name')"
-                                        class="mt-1.5"
-                                    />
-                                    <x-field-error name="worksite_name" />
+                                        class="input mt-1.5 @error('worksite_name') input-error @enderror"
+                                    >
+                                    @error('worksite_name')<p class="form-error">{{ $message }}</p>@enderror
                                 </div>
 
                                 <div class="sm:col-span-2">
-                                    <x-label for="checkout-address">Morada da obra</x-label>
-                                    <x-input
+                                    <label for="checkout-address" class="form-label">Morada da obra</label>
+                                    <input
                                         id="checkout-address"
                                         name="address"
                                         type="text"
                                         value="{{ old('address', request('address')) }}"
                                         placeholder="Rua, número ou zona"
-                                        :has-error="$errors->has('address')"
-                                        class="mt-1.5"
-                                    />
-                                    <x-field-error name="address" />
+                                        class="input mt-1.5 @error('address') input-error @enderror"
+                                    >
+                                    @error('address')<p class="form-error">{{ $message }}</p>@enderror
                                 </div>
 
                                 <div>
-                                    <x-label for="checkout-postal-code">Código postal</x-label>
-                                    <x-input
+                                    <label for="checkout-postal-code" class="form-label">Código postal</label>
+                                    <input
                                         id="checkout-postal-code"
                                         name="postal_code"
                                         type="text"
                                         value="{{ old('postal_code', request('postal_code')) }}"
                                         placeholder="9500-000"
-                                        :has-error="$errors->has('postal_code')"
-                                        class="mt-1.5"
-                                    />
-                                    <x-field-error name="postal_code" />
+                                        class="input mt-1.5 @error('postal_code') input-error @enderror"
+                                    >
+                                    @error('postal_code')<p class="form-error">{{ $message }}</p>@enderror
                                 </div>
 
                                 <div>
-                                    <x-label for="checkout-municipality">Concelho</x-label>
-                                    <x-select
+                                    <label for="checkout-municipality" class="form-label">Concelho</label>
+                                    <select
                                         id="checkout-municipality"
                                         name="municipality"
-                                        :has-error="$errors->has('municipality')"
-                                        class="mt-1.5"
+                                        class="input mt-1.5 @error('municipality') input-error @enderror"
                                     >
                                         <option value="">— Selecione o concelho —</option>
                                         @foreach ($municipalities as $mun)
@@ -214,8 +207,8 @@
                                                 {{ $mun }}
                                             </option>
                                         @endforeach
-                                    </x-select>
-                                    <x-field-error name="municipality" />
+                                    </select>
+                                    @error('municipality')<p class="form-error">{{ $message }}</p>@enderror
                                 </div>
                             </div>
                         </div>
@@ -228,15 +221,15 @@
                         <h2 class="font-display text-lg font-bold text-ink">3. Observações (opcional)</h2>
                     </x-slot:header>
 
-                    <x-label for="checkout-description">Notas para a entrega ou contrato</x-label>
-                    <x-textarea
+                    <label for="checkout-description" class="form-label">Notas para a entrega ou contrato</label>
+                    <textarea
                         id="checkout-description"
                         name="description"
                         rows="3"
                         placeholder="Indicações de acesso ao estaleiro, contacto no local..."
-                        class="mt-1.5"
-                    >{{ old('description', request('description')) }}</x-textarea>
-                    <x-field-error name="description" />
+                        class="input mt-1.5"
+                    >{{ old('description', request('description')) }}</textarea>
+                    @error('description')<p class="form-error">{{ $message }}</p>@enderror
                 </x-card>
 
                 {{-- Actions: Preview Quote (GET) & Confirm Reservation (POST) --}}
@@ -251,9 +244,9 @@
                         Calcular preço
                     </button>
 
-                    <x-button type="submit" variant="primary" size="lg">
+                    <button type="submit" class="btn btn-primary btn-lg">
                         Criar reserva e ir para pagamento
-                    </x-button>
+                    </button>
                 </div>
             </form>
         </div>

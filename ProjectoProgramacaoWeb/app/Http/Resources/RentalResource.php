@@ -2,16 +2,11 @@
 
 namespace App\Http\Resources;
 
-use App\Models\RentalRecord;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin RentalRecord */
 class RentalResource extends JsonResource
 {
-    /**
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
         return [

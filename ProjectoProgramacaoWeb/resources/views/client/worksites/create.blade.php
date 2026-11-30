@@ -22,58 +22,54 @@
                 @csrf
 
                 <div>
-                    <x-label for="worksite-name" :required="true">Nome da obra</x-label>
-                    <x-input
+                    <label for="worksite-name" class="form-label">Nome da obra <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                    <input
                         id="worksite-name"
                         name="name"
                         type="text"
                         value="{{ old('name') }}"
                         placeholder="Ex.: Obra Loteamento São Gonçalo"
-                        :has-error="$errors->has('name')"
                         required
-                        class="mt-1.5"
-                    />
-                    <x-field-error name="name" />
+                        class="input mt-1.5 @error('name') input-error @enderror"
+                    >
+                    @error('name')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
-                    <x-label for="worksite-address" :required="true">Morada</x-label>
-                    <x-input
+                    <label for="worksite-address" class="form-label">Morada <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                    <input
                         id="worksite-address"
                         name="address"
                         type="text"
                         value="{{ old('address') }}"
                         placeholder="Rua, número ou zona"
-                        :has-error="$errors->has('address')"
                         required
-                        class="mt-1.5"
-                    />
-                    <x-field-error name="address" />
+                        class="input mt-1.5 @error('address') input-error @enderror"
+                    >
+                    @error('address')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <x-label for="worksite-postal-code">Código postal</x-label>
-                        <x-input
+                        <label for="worksite-postal-code" class="form-label">Código postal</label>
+                        <input
                             id="worksite-postal-code"
                             name="postal_code"
                             type="text"
                             value="{{ old('postal_code') }}"
                             placeholder="9500-000"
-                            :has-error="$errors->has('postal_code')"
-                            class="mt-1.5"
-                        />
-                        <x-field-error name="postal_code" />
+                            class="input mt-1.5 @error('postal_code') input-error @enderror"
+                        >
+                        @error('postal_code')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <x-label for="worksite-municipality" :required="true">Concelho</x-label>
-                        <x-select
+                        <label for="worksite-municipality" class="form-label">Concelho <span class="text-status-overdue" aria-hidden="true">*</span></label>
+                        <select
                             id="worksite-municipality"
                             name="municipality"
-                            :has-error="$errors->has('municipality')"
                             required
-                            class="mt-1.5"
+                            class="input mt-1.5 @error('municipality') input-error @enderror"
                         >
                             <option value="">— Selecione o concelho —</option>
                             @foreach ($municipalities as $municipality)
@@ -81,18 +77,18 @@
                                     {{ $municipality }}
                                 </option>
                             @endforeach
-                        </x-select>
-                        <x-field-error name="municipality" />
+                        </select>
+                        @error('municipality')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
                 <div class="flex items-center justify-between border-t border-stone-200 pt-5">
-                    <x-button :href="route('client.worksites.index')" variant="ghost">
+                    <a href="{{ route('client.worksites.index') }}" class="btn btn-ghost">
                         Cancelar
-                    </x-button>
-                    <x-button type="submit" variant="primary">
+                    </a>
+                    <button type="submit" class="btn btn-primary">
                         Guardar obra
-                    </x-button>
+                    </button>
                 </div>
             </form>
         </x-card>

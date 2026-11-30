@@ -3,19 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\LocationRequest;
 use App\Models\Location;
 use App\Models\Technician;
 use App\Services\AdminActionLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class LocationController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(Request $request): View
@@ -50,9 +50,9 @@ class LocationController extends Controller
         ]);
     }
 
-    public function store(LocationRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $data = $request->validated();
+        $data = $this->validateLocation($request);
         if ($data['type'] !== 'technician') {
             $data['id_technician'] = null;
         }
@@ -94,7 +94,7 @@ class LocationController extends Controller
         ]);
     }
 
-    public function update(LocationRequest $request, Location $location): RedirectResponse
+    public function update(Request $request, Location $location): RedirectResponse
     {
         if ($location->type === 'worksite') {
             return redirect()
@@ -102,7 +102,7 @@ class LocationController extends Controller
                 ->with('error', 'As obras pertencem aos clientes e não podem ser editadas aqui.');
         }
 
-        $data = $request->validated();
+        $data = $this->validateLocation($request);
         if ($data['type'] !== 'technician') {
             $data['id_technician'] = null;
         }
@@ -147,5 +147,29 @@ class LocationController extends Controller
         return redirect()
             ->route('admin.locations.index')
             ->with('success', "Local \"{$name}\" eliminado com sucesso.");
+    }
+
+    private function validateLocation(Request $request): array
+    {
+        $isTech = $request->input('type') === 'technician';
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'address' => ['required', 'string', 'max:255'],
+            'postal_code' => ['nullable', 'string', 'max:20'],
+            'type' => ['required', 'string', Rule::in(['warehouse', 'technician'])],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'id_technician' => [
+                $isTech ? 'required' : 'nullable',
+                'integer',
+                'exists:technician,id_technician',
+            ],
+        ], [
+            'name.required' => 'Indique o nome do local.',
+            'address.required' => 'Indique a morada.',
+            'type.in' => 'O tipo deve ser armazém ou base de técnico.',
+            'id_technician.required' => 'Selecione o técnico associado a esta base.',
+        ]);
     }
 }

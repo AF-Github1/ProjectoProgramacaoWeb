@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\SpecificationRequest;
 use App\Http\Resources\SpecificationResource;
 use App\Models\Specification;
 use App\Services\AdminActionLogger;
@@ -14,7 +13,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class SpecificationController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(): AnonymousResourceCollection
@@ -33,9 +32,9 @@ class SpecificationController extends Controller
         return new SpecificationResource($specification);
     }
 
-    public function store(SpecificationRequest $request): JsonResponse
+    public function store(Request $request): JsonResponse
     {
-        $spec = Specification::create($request->validated());
+        $spec = Specification::create($this->validateSpecification($request, true));
 
         $this->logger->log(
             $request->user(),
@@ -47,9 +46,9 @@ class SpecificationController extends Controller
             ->setStatusCode(201);
     }
 
-    public function update(SpecificationRequest $request, Specification $specification): SpecificationResource
+    public function update(Request $request, Specification $specification): SpecificationResource
     {
-        $specification->update($request->validated());
+        $specification->update($this->validateSpecification($request, false));
 
         $this->logger->log(
             $request->user(),
@@ -76,5 +75,24 @@ class SpecificationController extends Controller
         );
 
         return response()->json(['message' => 'Especificação eliminada com sucesso.']);
+    }
+
+    private function validateSpecification(Request $request, bool $isCreate): array
+    {
+        $rules = [
+            'name' => ['required', 'string', 'max:255'],
+            'brand' => ['required', 'string', 'max:255'],
+            'weight' => ['required', 'numeric', 'min:0'],
+            'dimension' => ['required', 'string', 'max:255'],
+            'consumption_type' => ['required', 'string', 'max:100'],
+            'time_price' => ['required', 'numeric', 'min:0'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ];
+
+        if ($isCreate) {
+            $rules['cat_code'] = ['required', 'integer', 'min:1', 'unique:specification,cat_code'];
+        }
+
+        return $request->validate($rules);
     }
 }

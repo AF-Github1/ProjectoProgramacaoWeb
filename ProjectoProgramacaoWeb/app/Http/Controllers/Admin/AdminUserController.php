@@ -4,17 +4,18 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\AdminPermission;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\AdminUserRequest;
 use App\Models\Admin;
 use App\Services\AdminActionLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class AdminUserController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(Request $request): View
@@ -40,9 +41,9 @@ class AdminUserController extends Controller
         ]);
     }
 
-    public function store(AdminUserRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validated();
+        $validated = $this->validateAdmin($request, true);
 
         $admin = Admin::create([
             'name' => $validated['name'],
@@ -69,10 +70,10 @@ class AdminUserController extends Controller
         ]);
     }
 
-    public function update(AdminUserRequest $request, Admin $admin): RedirectResponse
+    public function update(Request $request, Admin $admin): RedirectResponse
     {
         $actor = $request->user('admin');
-        $validated = $request->validated();
+        $validated = $this->validateAdmin($request, false, $admin);
 
         if ((int) $admin->id_admin === (int) $actor->id_admin && $validated['permission'] !== AdminPermission::Full->value) {
             return redirect()
@@ -130,5 +131,35 @@ class AdminUserController extends Controller
         return redirect()
             ->route('admin.admins.index')
             ->with('success', "Administrador \"{$name}\" eliminado com sucesso.");
+    }
+
+    private function validateAdmin(Request $request, bool $isCreate, ?Admin $admin = null): array
+    {
+        $permissions = array_map(fn (AdminPermission $p) => $p->value, AdminPermission::cases());
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('admin', 'email')->ignore($admin?->id_admin, 'id_admin'),
+                'unique:client,email',
+            ],
+            'permission' => ['required', 'string', Rule::in($permissions)],
+            'password' => [
+                $isCreate ? 'required' : 'nullable',
+                'string',
+                'confirmed',
+                Password::defaults(),
+            ],
+        ], [
+            'name.required' => 'Indique o nome do administrador.',
+            'email.unique' => 'Este endereço de e-mail já está registado noutra conta.',
+            'permission.in' => 'O nível de permissão selecionado não é válido.',
+            'password.required' => 'Defina uma palavra-passe para o novo administrador.',
+            'password.confirmed' => 'A confirmação da palavra-passe não coincide.',
+        ]);
     }
 }

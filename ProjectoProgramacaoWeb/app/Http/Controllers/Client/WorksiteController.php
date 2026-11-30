@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Client;
 
 use App\Enums\RentalStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\WorksiteRequest;
 use App\Models\Location;
 use App\Models\RentalRecord;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class WorksiteController extends Controller
@@ -47,19 +47,21 @@ class WorksiteController extends Controller
         ]);
     }
 
-    public function store(WorksiteRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $client = $request->user('client');
-        [$lat, $lng] = $request->coordinates();
-        $municipality = (string) $request->validated('municipality');
-        $address = trim((string) $request->validated('address'));
+        $validated = $this->validateWorksite($request);
+
+        $municipality = (string) $validated['municipality'];
+        [$lat, $lng] = $this->municipalityCoordinates($municipality);
+        $address = trim((string) $validated['address']);
 
         Location::create([
-            'name' => trim((string) $request->validated('name')),
+            'name' => trim((string) $validated['name']),
             'address' => str_contains(mb_strtolower($address), mb_strtolower($municipality))
                 ? $address
                 : "{$address}, {$municipality}",
-            'postal_code' => $request->validated('postal_code'),
+            'postal_code' => $validated['postal_code'] ?? null,
             'type' => 'worksite',
             'latitude' => $lat,
             'longitude' => $lng,
@@ -83,20 +85,21 @@ class WorksiteController extends Controller
         ]);
     }
 
-    public function update(WorksiteRequest $request, Location $worksite): RedirectResponse
+    public function update(Request $request, Location $worksite): RedirectResponse
     {
         $this->ensureOwnWorksite($request, $worksite);
+        $validated = $this->validateWorksite($request);
 
-        [$lat, $lng] = $request->coordinates();
-        $municipality = (string) $request->validated('municipality');
-        $address = trim((string) $request->validated('address'));
+        $municipality = (string) $validated['municipality'];
+        [$lat, $lng] = $this->municipalityCoordinates($municipality);
+        $address = trim((string) $validated['address']);
 
         $worksite->update([
-            'name' => trim((string) $request->validated('name')),
+            'name' => trim((string) $validated['name']),
             'address' => str_contains(mb_strtolower($address), mb_strtolower($municipality))
                 ? $address
                 : "{$address}, {$municipality}",
-            'postal_code' => $request->validated('postal_code'),
+            'postal_code' => $validated['postal_code'] ?? null,
             'latitude' => $lat,
             'longitude' => $lng,
         ]);
@@ -130,6 +133,35 @@ class WorksiteController extends Controller
         return redirect()
             ->route('client.worksites.index')
             ->with('success', 'Obra eliminada com sucesso.');
+    }
+
+    private function validateWorksite(Request $request): array
+    {
+        $municipalities = array_keys(config('rentals.municipalities', []));
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'address' => ['required', 'string', 'max:255'],
+            'postal_code' => ['nullable', 'string', 'max:20'],
+            'municipality' => ['required', 'string', Rule::in($municipalities)],
+        ], [
+            'name.required' => 'Indique um nome identificador para a obra.',
+            'address.required' => 'Indique a morada da obra.',
+            'municipality.required' => 'Selecione o concelho da obra.',
+            'municipality.in' => 'O concelho selecionado não é válido.',
+        ], [
+            'name' => 'nome da obra',
+            'address' => 'morada',
+            'postal_code' => 'código postal',
+            'municipality' => 'concelho',
+        ]);
+    }
+
+    private function municipalityCoordinates(string $municipality): array
+    {
+        $coords = config("rentals.municipalities.{$municipality}", [37.7412, -25.6756]);
+
+        return [(float) $coords[0], (float) $coords[1]];
     }
 
     private function ensureOwnWorksite(Request $request, Location $worksite): void

@@ -39,18 +39,15 @@ class RentalRecord extends Model
         'claimed_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'order_status' => RentalStatus::class,
-            'rental_date' => 'date',
-            'return_date' => 'date',
-            'max_return_date' => 'date',
-            'price' => 'decimal:2',
-            'claimed_by_admin_id' => 'integer',
-            'claimed_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'order_status' => RentalStatus::class,
+        'rental_date' => 'date',
+        'return_date' => 'date',
+        'max_return_date' => 'date',
+        'price' => 'decimal:2',
+        'claimed_by_admin_id' => 'integer',
+        'claimed_at' => 'datetime',
+    ];
 
     public function claimedBy(): BelongsTo
     {

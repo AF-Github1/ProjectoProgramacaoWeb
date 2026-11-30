@@ -21,9 +21,6 @@ enum RentalStatus: string
         };
     }
 
-    /**
-     * @return list<string>
-     */
     public static function blockingValues(): array
     {
         return [

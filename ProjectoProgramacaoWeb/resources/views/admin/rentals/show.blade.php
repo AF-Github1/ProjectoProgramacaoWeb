@@ -38,9 +38,9 @@
             @endif
         </div>
 
-        <x-button :href="route('admin.rentals.index')" variant="ghost">
+        <a href="{{ route('admin.rentals.index') }}" class="btn btn-ghost">
             ← Voltar aos alugueres
-        </x-button>
+        </a>
     </div>
 
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -183,9 +183,9 @@
                         @if ($canDeliver)
                             <form method="POST" action="{{ route('admin.rentals.deliver', $rental) }}">
                                 @csrf
-                                <x-button type="submit" variant="primary" class="w-full">
+                                <button type="submit" class="btn btn-primary w-full">
                                     Registar entrega (ativar)
-                                </x-button>
+                                </button>
                             </form>
                         @endif
 
@@ -193,36 +193,35 @@
                             <form method="POST" action="{{ route('admin.rentals.return', $rental) }}" class="space-y-3 border border-stone-200 bg-accent-50 p-4">
                                 @csrf
                                 <div>
-                                    <x-label for="admin-return-date">Data de devolução</x-label>
-                                    <x-input
+                                    <label for="admin-return-date" class="form-label">Data de devolução</label>
+                                    <input
                                         id="admin-return-date"
                                         name="return_date"
                                         type="date"
                                         value="{{ old('return_date', today()->toDateString()) }}"
-                                        class="mt-1.5"
-                                    />
+                                        class="input mt-1.5"
+                                    >
                                 </div>
-                                <x-button type="submit" variant="secondary" class="w-full">
+                                <button type="submit" class="btn btn-secondary w-full">
                                     Registar devolução
-                                </x-button>
+                                </button>
                             </form>
                         @endif
                     @endcan
 
                     @can('admin.force-edit-clients')
-                        <x-button :href="route('admin.rentals.edit', $rental)" variant="secondary" class="w-full">
+                        <a href="{{ route('admin.rentals.edit', $rental) }}" class="btn btn-secondary w-full">
                             Forçar alteração
-                        </x-button>
+                        </a>
 
                         @if ($canCancel)
-                            <x-button
+                            <button
                                 type="button"
-                                variant="danger"
-                                class="w-full"
                                 data-modal-open="admin-cancel-rental-modal"
+                                class="btn btn-danger w-full"
                             >
                                 Cancelar aluguer
-                            </x-button>
+                            </button>
                         @endif
                     @endcan
 

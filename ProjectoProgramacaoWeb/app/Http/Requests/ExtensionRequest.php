@@ -18,12 +18,8 @@ class ExtensionRequest extends PaymentRequest
         return Gate::allows('extend', $rental);
     }
 
-    /**
-     * @return array<string, array<int, mixed>>
-     */
     public function rules(): array
     {
-        /** @var RentalRecord $rental */
         $rental = $this->route('rental');
         $currentMax = $rental->max_return_date->toDateString();
 
@@ -32,9 +28,6 @@ class ExtensionRequest extends PaymentRequest
         ]);
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function attributes(): array
     {
         return array_merge(parent::attributes(), [
@@ -42,9 +35,6 @@ class ExtensionRequest extends PaymentRequest
         ]);
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return array_merge(parent::messages(), [

@@ -95,9 +95,29 @@
         @apply border-stone-300 bg-surface text-ink hover:border-secondary hover:bg-accent-100;
     }
 
+    .btn-sm {
+        @apply px-3 py-1.5 text-xs;
+    }
+
+    .btn-lg {
+        @apply px-6 py-3 text-base;
+    }
+
+    .form-label {
+        @apply block text-xs font-semibold uppercase tracking-wider text-ink;
+    }
+
+    .form-error {
+        @apply mt-1 text-xs font-medium text-status-overdue;
+    }
+
     .input {
         @apply block w-full border border-stone-300 bg-surface px-3 py-2 text-sm text-ink placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500;
         border-radius: var(--radius-control);
+    }
+
+    .input-error {
+        @apply border-status-overdue focus:border-status-overdue focus:ring-status-overdue;
     }
 
     .card {

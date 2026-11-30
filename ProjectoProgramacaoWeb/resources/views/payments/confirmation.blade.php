@@ -77,13 +77,13 @@
             </div>
 
             <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-between">
-                <x-button :href="route('client.rentals.show', $rental)" variant="primary" size="lg">
+                <a href="{{ route('client.rentals.show', $rental) }}" class="btn btn-primary btn-lg">
                     Ver detalhes do aluguer
-                </x-button>
+                </a>
 
-                <x-button :href="route('client.rentals.index')" variant="ghost" size="lg">
+                <a href="{{ route('client.rentals.index') }}" class="btn btn-ghost btn-lg">
                     Ir para os meus alugueres
-                </x-button>
+                </a>
             </div>
         </div>
     </div>

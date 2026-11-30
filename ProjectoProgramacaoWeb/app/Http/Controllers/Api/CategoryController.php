@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\CategoryRequest;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use App\Services\AdminActionLogger;
@@ -15,7 +14,7 @@ use Illuminate\Support\Facades\Cache;
 class CategoryController extends Controller
 {
     public function __construct(
-        private readonly AdminActionLogger $logger,
+        private AdminActionLogger $logger,
     ) {}
 
     public function index(): AnonymousResourceCollection
@@ -34,9 +33,14 @@ class CategoryController extends Controller
         return new CategoryResource($category);
     }
 
-    public function store(CategoryRequest $request): JsonResponse
+    public function store(Request $request): JsonResponse
     {
-        $category = Category::create($request->validated());
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $category = Category::create($validated);
         Cache::forget('nav.categories');
 
         $this->logger->log(
@@ -49,9 +53,14 @@ class CategoryController extends Controller
             ->setStatusCode(201);
     }
 
-    public function update(CategoryRequest $request, Category $category): CategoryResource
+    public function update(Request $request, Category $category): CategoryResource
     {
-        $category->update($request->validated());
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $category->update($validated);
         Cache::forget('nav.categories');
 
         $this->logger->log(
