@@ -1,8 +1,3 @@
-@php
-    $hasAdminClientRoute = \Illuminate\Support\Facades\Route::has('admin.clients.show');
-    $hasAdminRentalRoute = \Illuminate\Support\Facades\Route::has('admin.rentals.show');
-@endphp
-
 <section aria-labelledby="equipment-history-heading" class="space-y-6">
     <div class="border-l-4 border-brand-500 pl-4">
         <h2 id="equipment-history-heading" class="font-display text-xl font-bold text-ink">
@@ -34,21 +29,17 @@
                 @foreach ($rentalHistory as $rental)
                     <tr class="hover:bg-accent-50">
                         <td class="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-ink">
-                            @if ($hasAdminRentalRoute)
-                                <a href="{{ route('admin.rentals.show', $rental) }}" class="text-brand-700 hover:underline">
-                                    #{{ $rental->id_record }}
-                                </a>
-                            @else
+                            <a href="{{ route('admin.rentals.show', $rental) }}" class="text-brand-700 hover:underline">
                                 #{{ $rental->id_record }}
-                            @endif
+                            </a>
                         </td>
                         <td class="px-4 py-3 font-medium text-ink">
-                            @if ($rental->client && $hasAdminClientRoute)
+                            @if ($rental->client)
                                 <a href="{{ route('admin.clients.show', $rental->client) }}" class="font-semibold text-brand-700 hover:underline">
                                     {{ $rental->client->name }}
                                 </a>
                             @else
-                                {{ $rental->client?->name ?? '—' }}
+                                —
                             @endif
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 text-xs text-ink-muted">

@@ -22,9 +22,9 @@ return new class extends Migration
             $table->integer('id_technician');
 
             $table->foreign('id_technician')
-                  ->references('id_technician')
-                  ->on('technician')
-                  ->onDelete('cascade');
+                ->references('id_technician')
+                ->on('technician')
+                ->onDelete('cascade');
         });
     }
 

@@ -20,13 +20,16 @@ class CategoryFactory extends Factory
         'Escavadoras',
         'Mini-escavadoras',
         'Bulldozers',
-        'Plataformas elevatórias',
+        'Plataformas elevador',
         'Gruas',
         'Compactadores',
         'Geradores',
         'Empilhadores',
         'Dumpers',
         'Retroescavadoras',
+        'Baterias e Energia',
+        'Betoneiras e Ferramentas',
+        'Andaimes e Estruturas',
     ];
 
     public function definition(): array

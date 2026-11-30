@@ -20,19 +20,19 @@ return new class extends Migration
             $table->string('description')->nullable();
 
             $table->foreign('cat_code')
-                  ->references('cat_code')
-                  ->on('specification')
-                  ->onDelete('cascade');
+                ->references('cat_code')
+                ->on('specification')
+                ->onDelete('cascade');
 
             $table->foreign('id_location')
-                  ->references('id_location')
-                  ->on('location')
-                  ->onDelete('cascade');
+                ->references('id_location')
+                ->on('location')
+                ->onDelete('cascade');
 
             $table->foreign('id_category')
-                  ->references('id_category')
-                  ->on('category')
-                  ->onDelete('cascade');
+                ->references('id_category')
+                ->on('category')
+                ->onDelete('cascade');
         });
     }
 

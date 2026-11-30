@@ -11,16 +11,19 @@ class NavigationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_sees_login_register_and_cart_but_not_admin_nav(): void
+    public function test_guest_sees_login_register_but_not_cart_or_admin_nav_or_academic_footer(): void
     {
         $response = $this->get(route('home'));
 
         $response->assertStatus(200);
         $response->assertSee('Entrar');
         $response->assertSee('Registar');
-        $response->assertSee('Carrinho');
+        $response->assertSee('id="back-to-top"', false);
+        $response->assertDontSee('Carrinho');
         $response->assertDontSee('Registo de ações');
         $response->assertDontSee('Administradores');
+        $response->assertDontSee('Projeto académico');
+        $response->assertDontSee('Universidade dos Açores');
     }
 
     public function test_client_sees_name_logout_and_cart_but_not_admin_nav(): void
@@ -44,6 +47,7 @@ class NavigationTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Administração');
+        $response->assertSee('Painel de administração');
         $response->assertSee('Administrador Total');
         $response->assertSee('Administradores');
         $response->assertSee('Registo de ações');

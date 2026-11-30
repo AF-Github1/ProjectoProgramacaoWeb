@@ -9,15 +9,34 @@
         ['label' => 'Pedidos'],
     ]" />
 
-    <div class="mb-6 flex flex-col items-start justify-between gap-4 border-b border-stone-200 pb-5 sm:flex-row sm:items-end">
+    <div class="mb-6 flex flex-col items-start justify-between gap-4 border-b border-stone-200 pb-5 xl:flex-row xl:items-end">
         <div>
             <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Fila de pedidos</p>
             <h1 class="mt-1 font-display text-3xl font-bold tracking-tight text-ink">
-                Suporte técnico &amp; prolongamentos ({{ $orders->total() }})
+                Suporte técnico &amp; prolongamentos
             </h1>
+            <p class="mt-1 text-sm text-ink-muted">
+                @if ($selectedCategory)
+                    A filtrar por categoria: <strong class="text-ink">{{ $selectedCategory->name }}</strong>
+                @else
+                    Selecione uma categoria de equipamento para analisar pedidos por tipologia.
+                @endif
+            </p>
         </div>
 
         <form method="GET" action="{{ route('admin.orders.index') }}" class="flex flex-wrap items-end gap-2">
+            <div>
+                <x-label for="order-category">Categoria</x-label>
+                <x-select id="order-category" name="category" class="mt-1 w-52">
+                    <option value="">Todas as categorias</option>
+                    @foreach ($categories as $cat)
+                        <option value="{{ $cat->id_category }}" @selected($filters['category'] === $cat->id_category)>
+                            {{ $cat->name }}
+                        </option>
+                    @endforeach
+                </x-select>
+            </div>
+
             <div>
                 <x-label for="order-type">Tipo</x-label>
                 <x-select id="order-type" name="type" class="mt-1 w-40">
@@ -38,15 +57,52 @@
                 </x-select>
             </div>
 
+            @if ($admin->isFull())
+                <label class="inline-flex cursor-pointer items-center gap-2 border border-stone-300 bg-surface px-3 py-2 text-xs font-semibold text-ink">
+                    <input
+                        type="checkbox"
+                        name="show_claimed"
+                        value="1"
+                        @checked($filters['show_claimed'])
+                        class="h-4 w-4 accent-brand-500"
+                    >
+                    <span>Mostrar atribuídos a outros</span>
+                </label>
+            @endif
+
             <x-button type="submit" variant="primary" size="sm">Filtrar</x-button>
             <x-button :href="route('admin.orders.index')" variant="ghost" size="sm">Limpar</x-button>
         </form>
     </div>
 
+    {{-- Category-aware Breakdown Cards (replaces generic global count) --}}
+    <section aria-label="Resumo dos pedidos filtrados" class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <x-stat-card
+            label="Pendentes"
+            :value="(string) $statusBreakdown['pending']"
+            :subtitle="$selectedCategory ? $selectedCategory->name : 'Na vista atual'"
+        />
+        <x-stat-card
+            label="Aprovados"
+            :value="(string) $statusBreakdown['approved']"
+            :subtitle="$selectedCategory ? $selectedCategory->name : 'Na vista atual'"
+        />
+        <x-stat-card
+            label="Concluídos"
+            :value="(string) $statusBreakdown['completed']"
+            :subtitle="$selectedCategory ? $selectedCategory->name : 'Na vista atual'"
+        />
+        <x-stat-card
+            label="Rejeitados"
+            :value="(string) $statusBreakdown['rejected']"
+            :subtitle="$selectedCategory ? $selectedCategory->name : 'Na vista atual'"
+        />
+    </section>
+
     @if ($orders->isEmpty())
         <x-empty-state
             title="Sem pedidos encontrados"
-            description="Não existem pedidos de suporte ou prolongamento para os filtros selecionados."
+            description="Não existem pedidos de suporte ou prolongamento visíveis para os filtros selecionados."
         />
     @else
         <x-table>
@@ -55,15 +111,21 @@
                     <th class="px-4 py-3">#</th>
                     <th class="px-4 py-3">Tipo</th>
                     <th class="px-4 py-3">Cliente</th>
-                    <th class="px-4 py-3">Aluguer</th>
+                    <th class="px-4 py-3">Aluguer &amp; Categorias</th>
                     <th class="px-4 py-3">Técnicos</th>
                     <th class="px-4 py-3">Estado</th>
+                    <th class="px-4 py-3">Ticket</th>
                     <th class="px-4 py-3 text-right">Valor</th>
                     <th class="px-4 py-3 text-right">Ações</th>
                 </tr>
             </x-slot:head>
 
             @foreach ($orders as $order)
+                @php
+                    $cats = $order->rental?->equipment->pluck('category.name')->filter()->unique()->values() ?? collect();
+                    $claimedByMe = $order->isClaimedBy($admin);
+                    $claimedByOther = $order->isClaimedByOther($admin);
+                @endphp
                 <tr class="hover:bg-accent-50">
                     <td class="whitespace-nowrap px-4 py-3 font-mono text-xs font-bold">#{{ $order->id }}</td>
                     <td class="whitespace-nowrap px-4 py-3 text-xs font-semibold">
@@ -78,19 +140,39 @@
                             —
                         @endif
                     </td>
-                    <td class="whitespace-nowrap px-4 py-3 font-mono text-xs">
+                    <td class="px-4 py-3 text-xs">
                         @if ($order->rental)
-                            <a href="{{ route('admin.rentals.show', $order->rental) }}" class="text-brand-700 hover:underline">
+                            <a href="{{ route('admin.rentals.show', $order->rental) }}" class="font-mono font-semibold text-brand-700 hover:underline">
                                 #{{ $order->id_record }}
                             </a>
                         @else
-                            #{{ $order->id_record }}
+                            <span class="font-mono">#{{ $order->id_record }}</span>
+                        @endif
+                        @if ($cats->isNotEmpty())
+                            <p class="mt-0.5 text-[11px] text-ink-muted">{{ $cats->implode(', ') }}</p>
                         @endif
                     </td>
                     <td class="px-4 py-3 text-xs text-ink-muted">
                         {{ $order->technicians->isNotEmpty() ? $order->technicians->pluck('name')->implode(', ') : '—' }}
                     </td>
                     <td class="whitespace-nowrap px-4 py-3"><x-badge :status="$order->status" /></td>
+                    <td class="whitespace-nowrap px-4 py-3 text-xs">
+                        @if ($order->status === 'pending')
+                            @if ($claimedByMe)
+                                <span class="border border-brand-500 bg-brand-50 px-2 py-0.5 font-semibold text-brand-800">
+                                    Por si
+                                </span>
+                            @elseif ($claimedByOther)
+                                <span class="border border-stone-300 bg-accent-100 px-2 py-0.5 text-ink">
+                                    {{ $order->claimedBy?->name ?? 'Outro' }}
+                                </span>
+                            @else
+                                <span class="text-ink-muted">Lista de espera</span>
+                            @endif
+                        @else
+                            <span class="text-ink-muted">—</span>
+                        @endif
+                    </td>
                     <td class="whitespace-nowrap px-4 py-3 text-right font-semibold">
                         @if ($order->type === 'support' && (float) $order->price <= 0.0)
                             <span class="text-status-returned">Incluído</span>
@@ -99,7 +181,24 @@
                         @endif
                     </td>
                     <td class="whitespace-nowrap px-4 py-3 text-right">
-                        <x-button :href="route('admin.orders.show', $order)" variant="secondary" size="sm">Gerir</x-button>
+                        <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                            @if ($order->status === 'pending')
+                                @can('admin.process-rentals')
+                                    @if (! $claimedByMe)
+                                        <form method="POST" action="{{ route('admin.tickets.orders.claim', $order) }}">
+                                            @csrf
+                                            <x-button type="submit" variant="primary" size="sm">Assumir</x-button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('admin.tickets.orders.release', $order) }}">
+                                            @csrf
+                                            <x-button type="submit" variant="ghost" size="sm">Libertar</x-button>
+                                        </form>
+                                    @endif
+                                @endcan
+                            @endif
+                            <x-button :href="route('admin.orders.show', $order)" variant="secondary" size="sm">Gerir</x-button>
+                        </div>
                     </td>
                 </tr>
             @endforeach

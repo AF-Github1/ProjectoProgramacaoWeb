@@ -1,15 +1,15 @@
 @php
     $currentAdmin = auth('admin')->user();
     $currentClient = auth('client')->user();
-    $catalogUrl = \Illuminate\Support\Facades\Route::has('catalog.index') ? route('catalog.index') : '#';
-    $cartUrl = \Illuminate\Support\Facades\Route::has('cart.index') ? route('cart.index') : '#';
-    $clientRentalsUrl = \Illuminate\Support\Facades\Route::has('client.rentals.index') ? route('client.rentals.index') : '#';
-    $clientWorksitesUrl = \Illuminate\Support\Facades\Route::has('client.worksites.index') ? route('client.worksites.index') : '#';
-    $clientProfileUrl = \Illuminate\Support\Facades\Route::has('client.profile.edit') ? route('client.profile.edit') : '#';
+    $catalogUrl = route('catalog.index');
+    $cartUrl = route('cart.index');
+    $clientRentalsUrl = route('client.rentals.index');
+    $clientWorksitesUrl = route('client.worksites.index');
+    $clientProfileUrl = route('client.profile.edit');
 @endphp
 
 <header class="border-b border-stone-200 bg-surface">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+    <div class="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
         {{-- Brand mark: sharp black square placeholder + company name --}}
         <a href="{{ route('home') }}" class="flex items-center gap-3">
             <span class="relative flex h-10 w-10 shrink-0 items-center justify-center bg-secondary" aria-hidden="true">
@@ -26,7 +26,7 @@
         </a>
 
         {{-- Main Search Input --}}
-        <form action="{{ $catalogUrl }}" method="GET" class="order-3 flex w-full md:order-2 md:max-w-md lg:max-w-lg">
+        <form action="{{ $catalogUrl }}" method="GET" class="order-3 flex w-full md:order-2 md:max-w-lg lg:max-w-xl">
             <label for="header-search" class="sr-only">Pesquisar equipamento</label>
             <input
                 id="header-search"
@@ -41,9 +41,19 @@
             </button>
         </form>
 
-        {{-- Right actions: Cart (never for admins) + Account Dropdown + Mobile Menu Toggle --}}
+        {{-- Right actions: Admin Panel CTA (admins) / Cart (clients only) + Account Dropdown + Mobile Menu Toggle --}}
         <div class="order-2 flex items-center gap-3 md:order-3">
-            @unless ($currentAdmin)
+            @if ($currentAdmin)
+                <a
+                    href="{{ route('admin.dashboard') }}"
+                    class="btn btn-primary border-2 border-secondary text-xs font-bold uppercase tracking-wide shadow-sm sm:text-sm"
+                >
+                    <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path stroke-linecap="square" d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z" />
+                    </svg>
+                    <span>Painel de administração</span>
+                </a>
+            @elseif ($currentClient)
                 <a
                     href="{{ $cartUrl }}"
                     class="relative inline-flex items-center gap-2 border border-stone-300 bg-surface px-3 py-2 text-sm font-semibold text-ink hover:border-brand-500"
@@ -57,7 +67,7 @@
                         {{ $cartCount ?? 0 }}
                     </span>
                 </a>
-            @endunless
+            @endif
 
             @if ($currentClient || $currentAdmin)
                 <div class="relative" data-dropdown>

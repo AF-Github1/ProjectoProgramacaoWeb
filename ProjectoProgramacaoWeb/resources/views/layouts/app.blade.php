@@ -8,14 +8,17 @@
     <link href="https://fonts.bunny.net/css?family=space-grotesk:500,600,700|inter:400,500,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen flex-col bg-surface-muted text-ink antialiased">
+<body id="topo" class="flex min-h-screen flex-col bg-surface-muted text-ink antialiased">
     @include('partials.utility-bar')
-    @include('partials.header')
-    @include('partials.category-nav')
 
-    @if (auth('admin')->check())
-        @include('partials.admin-nav')
-    @endif
+    <div class="sticky top-0 z-40 shadow-sm">
+        @include('partials.header')
+        @include('partials.category-nav')
+
+        @if (auth('admin')->check())
+            @include('partials.admin-nav')
+        @endif
+    </div>
 
     <main class="flex-1">
         @include('partials.flash')
@@ -25,12 +28,23 @@
         @endif
 
         @hasSection('content')
-            <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8">
                 @yield('content')
             </div>
         @endif
     </main>
 
     @include('partials.footer')
+
+    <button
+        type="button"
+        id="back-to-top"
+        data-back-to-top
+        aria-label="Voltar ao topo"
+        class="fixed bottom-6 right-6 z-40 inline-flex items-center gap-1.5 border-2 border-brand-500 bg-secondary px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-colors hover:bg-brand-500 hover:text-secondary focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+    >
+        <span aria-hidden="true">↑</span>
+        <span>Topo</span>
+    </button>
 </body>
 </html>

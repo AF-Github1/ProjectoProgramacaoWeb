@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\Admin;
+use App\Models\AdminActionHistory;
 use App\Models\Client;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
@@ -44,12 +45,16 @@ class LoginTest extends TestCase
         $this->assertGuest('admin');
     }
 
-    public function test_admin_can_log_in(): void
+    public function test_admin_can_log_in_is_logged_in_audit_and_always_sent_to_dashboard(): void
     {
         $admin = Admin::factory()->full()->create([
             'email' => 'admin@example.pt',
             'password' => 'password',
         ]);
+
+        // Even if the admin tried to visit another admin page before logging in,
+        // login must redirect directly to the dashboard.
+        $this->get(route('admin.clients.index'))->assertRedirect(route('login'));
 
         $response = $this->post(route('login.store'), [
             'email' => 'admin@example.pt',
@@ -59,6 +64,12 @@ class LoginTest extends TestCase
         $response->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticatedAs($admin, 'admin');
         $this->assertGuest('client');
+
+        $this->assertTrue(
+            AdminActionHistory::where('id_admin', $admin->id_admin)
+                ->where('description', 'like', '%Iniciou sessão%')
+                ->exists()
+        );
     }
 
     public function test_wrong_password_fails_and_stays_guest(): void

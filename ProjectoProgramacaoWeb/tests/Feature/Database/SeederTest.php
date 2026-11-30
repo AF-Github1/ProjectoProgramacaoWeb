@@ -47,7 +47,12 @@ class SeederTest extends TestCase
         // Minimum counts
         $this->assertGreaterThanOrEqual(8, Technician::count());
         $this->assertGreaterThanOrEqual(4, Location::warehouses()->count());
-        $this->assertSame(10, Category::count());
+        $this->assertGreaterThanOrEqual(10, Category::count());
+        $this->assertTrue(Category::where('name', 'Plataformas elevador')->exists());
+        $this->assertFalse(Category::where('name', 'Plataformas elevatórias')->exists());
+        $this->assertTrue(Category::where('name', 'Baterias e Energia')->exists());
+        $this->assertTrue(Category::where('name', 'Betoneiras e Ferramentas')->exists());
+        $this->assertTrue(Category::where('name', 'Andaimes e Estruturas')->exists());
         $this->assertGreaterThanOrEqual(30, Specification::count());
         $this->assertGreaterThanOrEqual(80, Equipment::count());
         $this->assertGreaterThanOrEqual(10, StatusRecord::count());

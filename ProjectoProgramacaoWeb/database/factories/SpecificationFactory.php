@@ -33,7 +33,7 @@ class SpecificationFactory extends Factory
         $height = $faker->randomFloat(1, 1.5, 4.2);
 
         return [
-            'cat_code' => $faker->unique()->numberBetween(1000, 99999),
+            'cat_code' => $faker->unique()->numberBetween(10000, 99999),
             'name' => $modelPrefix.'-'.$faker->numberBetween(10, 999),
             'weight' => $faker->randomFloat(2, 500, 40000),
             'consumption_type' => $faker->randomElement(['diesel', 'elétrico', 'híbrido']),

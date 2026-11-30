@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -43,6 +44,13 @@ return new class extends Migration
         Schema::table('location', function (Blueprint $table) {
             $table->dropForeign(['id_technician']);
         });
+
+        $fallbackTechId = DB::table('technician')->value('id_technician');
+        if ($fallbackTechId !== null) {
+            DB::table('location')->whereNull('id_technician')->update(['id_technician' => $fallbackTechId]);
+        } else {
+            DB::table('location')->whereNull('id_technician')->delete();
+        }
 
         Schema::table('location', function (Blueprint $table) {
             $table->integer('id_technician')->nullable(false)->change();

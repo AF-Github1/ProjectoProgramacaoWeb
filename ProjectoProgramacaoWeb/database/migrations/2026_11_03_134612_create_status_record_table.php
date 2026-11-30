@@ -20,9 +20,9 @@ return new class extends Migration
             $table->string('reason')->nullable();
 
             $table->foreign('pin')
-                  ->references('pin')
-                  ->on('equipment')
-                  ->onDelete('cascade');
+                ->references('pin')
+                ->on('equipment')
+                ->onDelete('cascade');
         });
     }
 

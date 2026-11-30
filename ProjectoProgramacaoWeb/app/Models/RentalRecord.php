@@ -18,6 +18,8 @@ class RentalRecord extends Model
 {
     use HasFactory;
 
+    public const CLAIM_TTL_DAYS = 7;
+
     protected $table = 'rental_record';
 
     protected $primaryKey = 'id_record';
@@ -33,6 +35,8 @@ class RentalRecord extends Model
         'max_return_date',
         'price',
         'description',
+        'claimed_by_admin_id',
+        'claimed_at',
     ];
 
     protected function casts(): array
@@ -43,7 +47,49 @@ class RentalRecord extends Model
             'return_date' => 'date',
             'max_return_date' => 'date',
             'price' => 'decimal:2',
+            'claimed_by_admin_id' => 'integer',
+            'claimed_at' => 'datetime',
         ];
+    }
+
+    public function claimedBy(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'claimed_by_admin_id', 'id_admin');
+    }
+
+    public function isActivelyClaimed(): bool
+    {
+        return $this->claimed_by_admin_id !== null
+            && $this->claimed_at !== null
+            && $this->claimed_at->greaterThan(now()->subDays(self::CLAIM_TTL_DAYS));
+    }
+
+    public function isClaimedBy(Admin $admin): bool
+    {
+        return $this->isActivelyClaimed()
+            && (int) $this->claimed_by_admin_id === (int) $admin->id_admin;
+    }
+
+    public function isClaimedByOther(Admin $admin): bool
+    {
+        return $this->isActivelyClaimed()
+            && (int) $this->claimed_by_admin_id !== (int) $admin->id_admin;
+    }
+
+    public function scopeVisibleInQueueFor(Builder $query, Admin $admin, bool $includeOthers = false): Builder
+    {
+        if ($includeOthers && $admin->isFull()) {
+            return $query;
+        }
+
+        $cutoff = now()->subDays(self::CLAIM_TTL_DAYS)->toDateTimeString();
+
+        return $query->where(function (Builder $q) use ($admin, $cutoff): void {
+            $q->whereNull('claimed_by_admin_id')
+                ->orWhereNull('claimed_at')
+                ->orWhere('claimed_at', '<=', $cutoff)
+                ->orWhere('claimed_by_admin_id', $admin->id_admin);
+        });
     }
 
     public function client(): BelongsTo

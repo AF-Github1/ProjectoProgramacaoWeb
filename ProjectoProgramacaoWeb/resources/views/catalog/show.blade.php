@@ -28,9 +28,6 @@
         $breadcrumbs[] = ['label' => $equipment->name];
 
         $canManageInventory = $currentAdmin?->can('admin.manage-inventory') ?? false;
-        $hasAdminEditRoute = \Illuminate\Support\Facades\Route::has('admin.equipment.edit');
-        $hasAdminClientRoute = \Illuminate\Support\Facades\Route::has('admin.clients.show');
-        $hasCartAddRoute = \Illuminate\Support\Facades\Route::has('cart.add');
     @endphp
 
     <x-breadcrumbs :items="$breadcrumbs" />
@@ -100,7 +97,7 @@
 
                             @if ($canManageInventory)
                                 <x-button
-                                    :href="$hasAdminEditRoute ? route('admin.equipment.edit', $equipment) : '#'"
+                                    :href="route('admin.equipment.edit', $equipment)"
                                     variant="secondary"
                                     size="sm"
                                 >
@@ -339,7 +336,7 @@
                     <div class="mt-5 border-t border-stone-200 pt-4">
                         @if ($currentClient)
                             <form
-                                action="{{ $hasCartAddRoute ? route('cart.add', $equipment) : '#' }}"
+                                action="{{ route('cart.add', $equipment) }}"
                                 method="POST"
                             >
                                 @csrf
@@ -388,7 +385,7 @@
                     @if ($canManageInventory)
                         <div class="mt-4">
                             <x-button
-                                :href="$hasAdminEditRoute ? route('admin.equipment.edit', $equipment) : '#'"
+                                :href="route('admin.equipment.edit', $equipment)"
                                 variant="secondary"
                                 class="w-full"
                             >

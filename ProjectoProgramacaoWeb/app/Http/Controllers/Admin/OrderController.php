@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ResolveOrderRequest;
+use App\Models\Admin;
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\Technician;
 use Illuminate\Http\RedirectResponse;
@@ -15,11 +17,26 @@ class OrderController extends Controller
 {
     public function index(Request $request): View
     {
+        /** @var Admin $admin */
+        $admin = $request->user('admin');
+
         $type = $request->query('type');
         $status = $request->query('status');
+        $categoryId = $request->filled('category') && is_numeric($request->query('category'))
+            ? (int) $request->query('category')
+            : null;
+        $showClaimed = $admin->isFull() && $request->boolean('show_claimed');
+
+        $categories = Category::query()->orderBy('name')->get();
+        $selectedCategory = $categoryId !== null
+            ? $categories->firstWhere('id_category', $categoryId)
+            : null;
+        if ($selectedCategory === null) {
+            $categoryId = null;
+        }
 
         $query = Order::query()
-            ->with(['client', 'rental', 'technicians', 'leadTechnician'])
+            ->with(['client', 'rental.equipment.category', 'technicians', 'leadTechnician', 'claimedBy'])
             ->orderByDesc('id');
 
         if (in_array($type, ['support', 'extension'], true)) {
@@ -30,20 +47,49 @@ class OrderController extends Controller
             $query->where('status', $status);
         }
 
+        if ($categoryId !== null) {
+            $query->whereHas('rental.equipment', fn ($q) => $q->where('id_category', $categoryId));
+        }
+
+        $cutoff = now()->subDays(Order::CLAIM_TTL_DAYS);
+
+        if (! $showClaimed) {
+            $query->where(function ($q) use ($admin, $cutoff): void {
+                $q->where('status', '!=', 'pending')
+                    ->orWhereNull('claimed_by_admin_id')
+                    ->orWhere('claimed_by_admin_id', $admin->id_admin)
+                    ->orWhereNull('claimed_at')
+                    ->orWhere('claimed_at', '<', $cutoff);
+            });
+        }
+
+        $statusBreakdown = [
+            'pending' => (clone $query)->where('status', 'pending')->count(),
+            'approved' => (clone $query)->where('status', 'approved')->count(),
+            'completed' => (clone $query)->where('status', 'completed')->count(),
+            'rejected' => (clone $query)->where('status', 'rejected')->count(),
+        ];
+
         $orders = $query->paginate(15)->withQueryString();
 
         return view('admin.orders.index', [
+            'admin' => $admin,
             'orders' => $orders,
+            'categories' => $categories,
+            'selectedCategory' => $selectedCategory,
+            'statusBreakdown' => $statusBreakdown,
             'filters' => [
                 'type' => $type,
                 'status' => $status,
+                'category' => $categoryId,
+                'show_claimed' => $showClaimed,
             ],
         ]);
     }
 
     public function show(Order $order): View
     {
-        $order->load(['client', 'rental.equipment.specification', 'rental.destination', 'technicians', 'leadTechnician']);
+        $order->load(['client', 'rental.equipment.specification', 'rental.equipment.category', 'rental.destination', 'technicians', 'leadTechnician', 'claimedBy']);
 
         $assignedIds = $order->technicians->pluck('id_technician')->all();
 
@@ -71,6 +117,13 @@ class OrderController extends Controller
         $technicianIds = $order->type === 'support'
             ? array_map('intval', $validated['technicians'] ?? [])
             : null;
+
+        if (in_array((string) $validated['status'], ['completed', 'rejected'], true)) {
+            $order->update([
+                'claimed_by_admin_id' => null,
+                'claimed_at' => null,
+            ]);
+        }
 
         Rentals::resolveOrder(
             order: $order,

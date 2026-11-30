@@ -22,9 +22,9 @@ return new class extends Migration
             $table->string('description')->nullable();
 
             $table->foreign('id_user')
-                  ->references('id_user')
-                  ->on('client')
-                  ->onDelete('cascade');
+                ->references('id_user')
+                ->on('client')
+                ->onDelete('cascade');
         });
     }
 

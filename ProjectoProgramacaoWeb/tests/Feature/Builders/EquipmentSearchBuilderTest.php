@@ -29,16 +29,19 @@ class EquipmentSearchBuilderTest extends TestCase
             'name' => 'Alpha-100',
             'brand' => 'Komatsu',
             'time_price' => 120.00,
+            'description' => 'Especificação económica',
         ]);
         $specMid = Specification::factory()->create([
             'name' => 'Beta-200',
             'brand' => 'Caterpillar',
             'time_price' => 300.00,
+            'description' => 'Especificação intermédia',
         ]);
         $specExpensive = Specification::factory()->create([
             'name' => 'Gamma-300',
             'brand' => 'Volvo',
             'time_price' => 600.00,
+            'description' => 'Especificação pesada',
         ]);
 
         $unitFree = Equipment::factory()->create([
@@ -46,6 +49,7 @@ class EquipmentSearchBuilderTest extends TestCase
             'cat_code' => $specCheap->cat_code,
             'id_category' => $catExcavators->id_category,
             'id_location' => $locPDL->id_location,
+            'description' => null,
         ]);
 
         $unitReserved = Equipment::factory()->create([
@@ -53,6 +57,7 @@ class EquipmentSearchBuilderTest extends TestCase
             'cat_code' => $specMid->cat_code,
             'id_category' => $catExcavators->id_category,
             'id_location' => $locPDL->id_location,
+            'description' => null,
         ]);
 
         $unitMaintenance = Equipment::factory()->create([
@@ -60,6 +65,7 @@ class EquipmentSearchBuilderTest extends TestCase
             'cat_code' => $specExpensive->cat_code,
             'id_category' => $catGenerators->id_category,
             'id_location' => $locAngra->id_location,
+            'description' => null,
         ]);
 
         $rental = RentalRecord::factory()->create([

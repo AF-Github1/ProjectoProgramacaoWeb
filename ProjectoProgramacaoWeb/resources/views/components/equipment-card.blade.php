@@ -17,9 +17,7 @@
         $detailParams['until'] = $until;
     }
 
-    $detailUrl = \Illuminate\Support\Facades\Route::has('catalog.show')
-        ? route('catalog.show', $detailParams)
-        : '#';
+    $detailUrl = route('catalog.show', $detailParams);
 
     $daily = (float) ($equipment->specification?->time_price ?? 0);
     $weekly = round($daily * 7 * 0.90, 2);

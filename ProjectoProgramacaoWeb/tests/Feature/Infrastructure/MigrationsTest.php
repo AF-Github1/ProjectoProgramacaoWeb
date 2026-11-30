@@ -78,7 +78,7 @@ class MigrationsTest extends TestCase
         foreach ($expectedColumns as $table => $columns) {
             $this->assertTrue(
                 Schema::hasColumns($table, $columns),
-                "Expected columns [" . implode(', ', $columns) . "] missing from [{$table}]."
+                'Expected columns ['.implode(', ', $columns)."] missing from [{$table}]."
             );
         }
     }

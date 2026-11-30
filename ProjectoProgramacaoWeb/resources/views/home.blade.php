@@ -4,16 +4,15 @@
 
 @section('full-width')
     @php
-        $hasCatalog = \Illuminate\Support\Facades\Route::has('catalog.index');
-        $catalogUrl = $hasCatalog ? route('catalog.index') : '#';
+        $catalogUrl = route('catalog.index');
         $supportUrl = auth('client')->check()
-            ? (\Illuminate\Support\Facades\Route::has('client.rentals.index') ? route('client.rentals.index') : route('client.dashboard'))
+            ? route('client.rentals.index')
             : route('login');
     @endphp
 
     {{-- Hero + Rental Search Panel --}}
     <section class="border-b-4 border-brand-500 bg-secondary text-white">
-        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div class="mx-auto w-full max-w-[1600px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
             <div class="max-w-3xl">
                 <p class="inline-block bg-brand-500 px-3 py-1 text-xs font-bold uppercase tracking-widest text-secondary">
                     Frota profissional · São Miguel &amp; Terceira
@@ -100,13 +99,16 @@
     </section>
 
     {{-- Category Tiles Grid --}}
-    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <section class="mx-auto w-full max-w-[1600px] px-4 py-12 sm:px-6 lg:px-8">
         <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
             <div>
                 <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Catálogo por tipologia</p>
                 <h2 class="mt-1 font-display text-2xl font-bold text-ink">Categorias de equipamento</h2>
             </div>
-            <a href="{{ $catalogUrl }}" class="text-sm font-semibold text-ink underline decoration-brand-500 decoration-2 underline-offset-4 hover:text-brand-700">
+            <a
+                href="{{ $catalogUrl }}"
+                class="inline-flex items-center gap-2 border-2 border-secondary bg-surface px-4 py-2 text-sm font-bold text-ink transition-colors hover:border-brand-500 hover:bg-brand-500 hover:text-secondary"
+            >
                 Ver todo o catálogo →
             </a>
         </div>
@@ -121,7 +123,7 @@
                             : asset('images/categories/default.svg');
                     @endphp
                     <a
-                        href="{{ \Illuminate\Support\Facades\Route::has('catalog.category') ? route('catalog.category', $category) : ($hasCatalog ? route('catalog.index', ['category' => $category->id_category]) : '#') }}"
+                        href="{{ route('catalog.category', $category) }}"
                         class="card group flex flex-col items-center p-5 text-center transition-colors hover:border-brand-500 hover:bg-brand-50/40"
                     >
                         <img
@@ -151,7 +153,7 @@
 
     {{-- Como funciona (3 steps) --}}
     <section class="border-y border-stone-200 bg-surface py-12">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
             <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Processo simples</p>
             <h2 class="mt-1 font-display text-2xl font-bold text-ink">Como funciona</h2>
 
@@ -184,13 +186,16 @@
     </section>
 
     {{-- Featured Equipment --}}
-    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <section class="mx-auto w-full max-w-[1600px] px-4 py-12 sm:px-6 lg:px-8">
         <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
             <div>
                 <p class="text-xs font-bold uppercase tracking-widest text-brand-700">Seleção em destaque</p>
                 <h2 class="mt-1 font-display text-2xl font-bold text-ink">Equipamento disponível</h2>
             </div>
-            <a href="{{ $catalogUrl }}" class="text-sm font-semibold text-ink underline decoration-brand-500 decoration-2 underline-offset-4 hover:text-brand-700">
+            <a
+                href="{{ $catalogUrl }}"
+                class="inline-flex items-center gap-2 border-2 border-secondary bg-surface px-4 py-2 text-sm font-bold text-ink transition-colors hover:border-brand-500 hover:bg-brand-500 hover:text-secondary"
+            >
                 Explorar frota completa →
             </a>
         </div>
@@ -215,7 +220,7 @@
     </section>
 
     {{-- CTA Strip: Technical Support --}}
-    <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section class="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col items-start justify-between gap-6 border-l-8 border-brand-500 bg-secondary px-6 py-8 text-white sm:px-10 md:flex-row md:items-center">
             <div>
                 <p class="text-xs font-bold uppercase tracking-widest text-brand-400">Incluído em todos os contratos</p>

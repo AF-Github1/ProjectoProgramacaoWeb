@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\RentalController as AdminRentalController;
 use App\Http\Controllers\Admin\SpecificationController as AdminSpecificationController;
 use App\Http\Controllers\Admin\StatusRecordController as AdminStatusRecordController;
 use App\Http\Controllers\Admin\TechnicianController as AdminTechnicianController;
+use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -153,6 +154,26 @@ Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
             Route::put('/pedidos/{order}', [AdminOrderController::class, 'update'])
                 ->whereNumber('order')
                 ->name('orders.update');
+
+            Route::post('/tickets/pedidos/{order}/assumir', [AdminTicketController::class, 'claimOrder'])
+                ->whereNumber('order')
+                ->name('tickets.orders.claim');
+            Route::post('/tickets/pedidos/{order}/libertar', [AdminTicketController::class, 'releaseOrder'])
+                ->whereNumber('order')
+                ->name('tickets.orders.release');
+            Route::post('/tickets/pedidos/{order}/encerrar', [AdminTicketController::class, 'resolveOrder'])
+                ->whereNumber('order')
+                ->name('tickets.orders.resolve');
+
+            Route::post('/tickets/alugueres/{rental}/assumir', [AdminTicketController::class, 'claimRental'])
+                ->whereNumber('rental')
+                ->name('tickets.rentals.claim');
+            Route::post('/tickets/alugueres/{rental}/libertar', [AdminTicketController::class, 'releaseRental'])
+                ->whereNumber('rental')
+                ->name('tickets.rentals.release');
+            Route::post('/tickets/alugueres/{rental}/encerrar', [AdminTicketController::class, 'resolveRental'])
+                ->whereNumber('rental')
+                ->name('tickets.rentals.resolve');
         });
 
         Route::middleware('can:admin.force-edit-clients')->group(function () {

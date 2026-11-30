@@ -17,14 +17,14 @@ return new class extends Migration
             $table->integer('id_record');
 
             $table->foreign('pin')
-                  ->references('pin')
-                  ->on('equipment')
-                  ->onDelete('cascade');
+                ->references('pin')
+                ->on('equipment')
+                ->onDelete('cascade');
 
             $table->foreign('id_record')
-                  ->references('id_record')
-                  ->on('rental_record')
-                  ->onDelete('cascade');
+                ->references('id_record')
+                ->on('rental_record')
+                ->onDelete('cascade');
         });
     }
 

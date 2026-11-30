@@ -46,14 +46,14 @@ class DashboardStats
     /**
      * @return array{labels: list<string>, equipment_days: list<int>, rentals: list<int>}
      */
-    public function usageByMonth(?Client $client = null, int $months = 12): array
+    public function usageByMonth(?Client $client = null, int $months = 12, ?int $categoryId = null): array
     {
         $buckets = $this->monthBuckets($months);
         $labels = array_column($buckets, 'label');
         $equipmentDays = array_fill(0, count($buckets), 0);
         $rentalsStarted = array_fill(0, count($buckets), 0);
 
-        $paidRentals = $this->paidRentals($client);
+        $paidRentals = $this->paidRentals($client, $categoryId);
 
         foreach ($paidRentals as $rental) {
             $start = $rental->rental_date?->copy()->startOfDay();
@@ -67,7 +67,9 @@ class DashboardStats
                 $end = $start->copy();
             }
 
-            $unitCount = $rental->equipment->count();
+            $unitCount = $categoryId !== null
+                ? $rental->equipment->where('id_category', $categoryId)->count()
+                : $rental->equipment->count();
             $startKey = $start->format('Y-m');
 
             foreach ($buckets as $index => $bucket) {
@@ -99,7 +101,7 @@ class DashboardStats
     /**
      * @return array{labels: list<string>, amounts: list<float>}
      */
-    public function spendByMonth(?Client $client = null, int $months = 12): array
+    public function spendByMonth(?Client $client = null, int $months = 12, ?int $categoryId = null): array
     {
         $buckets = $this->monthBuckets($months);
         $labels = array_column($buckets, 'label');
@@ -110,7 +112,7 @@ class DashboardStats
             $indexByKey[$bucket['key']] = $index;
         }
 
-        foreach ($this->paidRentals($client) as $rental) {
+        foreach ($this->paidRentals($client, $categoryId) as $rental) {
             $start = $rental->rental_date?->copy()->startOfDay();
             if ($start === null) {
                 continue;
@@ -118,7 +120,13 @@ class DashboardStats
 
             $key = $start->format('Y-m');
             if (isset($indexByKey[$key])) {
-                $amounts[$indexByKey[$key]] += (float) ($rental->price ?? 0.0);
+                $price = (float) ($rental->price ?? 0.0);
+                if ($categoryId !== null) {
+                    $totalUnits = $rental->equipment->count();
+                    $matchingUnits = $rental->equipment->where('id_category', $categoryId)->count();
+                    $price = $totalUnits > 0 ? $price * ($matchingUnits / $totalUnits) : 0.0;
+                }
+                $amounts[$indexByKey[$key]] += $price;
             }
         }
 
@@ -199,10 +207,11 @@ class DashboardStats
      *     first_pending_id: ?int
      * }
      */
-    public function statusCounts(?Client $client = null): array
+    public function statusCounts(?Client $client = null, ?int $categoryId = null): array
     {
         $rentals = RentalRecord::query()
             ->when($client !== null, fn ($q) => $q->where('id_user', $client->id_user))
+            ->when($categoryId !== null, fn ($q) => $q->whereHas('equipment', fn ($eq) => $eq->where('id_category', $categoryId)))
             ->get(['id_record', 'order_status', 'max_return_date']);
 
         $active = 0;
@@ -241,6 +250,7 @@ class DashboardStats
             ->where('type', 'support')
             ->whereIn('status', ['pending', 'approved'])
             ->when($client !== null, fn ($q) => $q->where('user', $client->id_user))
+            ->when($categoryId !== null, fn ($q) => $q->whereHas('rental.equipment', fn ($eq) => $eq->where('id_category', $categoryId)))
             ->count();
 
         return [
@@ -301,24 +311,35 @@ class DashboardStats
     /**
      * @return array{total: int, available: int, rented: int, maintenance: int}
      */
-    public function fleetCounts(): array
+    public function fleetCounts(?int $categoryId = null): array
     {
-        $total = Equipment::count();
+        $total = Equipment::query()
+            ->when($categoryId !== null, fn ($q) => $q->where('id_category', $categoryId))
+            ->count();
         $today = today()->startOfDay();
         $todayDate = $today->toDateString();
 
         $maintenancePins = StatusRecord::query()
             ->activeBetween($today, $today->copy()->endOfDay())
+            ->when($categoryId !== null, fn ($q) => $q->whereHas('equipment', fn ($eq) => $eq->where('id_category', $categoryId)))
             ->distinct()
             ->pluck('pin')
             ->map(fn ($pin): int => (int) $pin)
             ->all();
 
-        $rentedPins = DB::table('equipment_order')
+        $rentedPinsQuery = DB::table('equipment_order')
             ->join('rental_record', 'equipment_order.id_record', '=', 'rental_record.id_record')
             ->whereIn('rental_record.order_status', RentalStatus::blockingValues())
             ->whereDate('rental_record.rental_date', '<=', $todayDate)
-            ->whereDate('rental_record.max_return_date', '>=', $todayDate)
+            ->whereDate('rental_record.max_return_date', '>=', $todayDate);
+
+        if ($categoryId !== null) {
+            $rentedPinsQuery
+                ->join('equipment', 'equipment_order.pin', '=', 'equipment.pin')
+                ->where('equipment.id_category', $categoryId);
+        }
+
+        $rentedPins = $rentedPinsQuery
             ->distinct()
             ->pluck('equipment_order.pin')
             ->map(fn ($pin): int => (int) $pin)
@@ -345,9 +366,9 @@ class DashboardStats
     /**
      * @return array{this_month: float, last_12_months: float}
      */
-    public function revenueSummary(): array
+    public function revenueSummary(?int $categoryId = null): array
     {
-        $spend = $this->spendByMonth(null, 12);
+        $spend = $this->spendByMonth(null, 12, $categoryId);
         $amounts = $spend['amounts'];
 
         return [
@@ -481,12 +502,13 @@ class DashboardStats
     /**
      * @return Collection<int, RentalRecord>
      */
-    private function paidRentals(?Client $client): Collection
+    private function paidRentals(?Client $client, ?int $categoryId = null): Collection
     {
         return RentalRecord::query()
             ->with('equipment')
             ->whereIn('order_status', self::paidStatuses())
             ->when($client !== null, fn ($q) => $q->where('id_user', $client->id_user))
+            ->when($categoryId !== null, fn ($q) => $q->whereHas('equipment', fn ($eq) => $eq->where('id_category', $categoryId)))
             ->get();
     }
 

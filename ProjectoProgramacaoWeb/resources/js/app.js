@@ -78,4 +78,54 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.closest('[data-alert]')?.remove();
         });
     });
+
+    // Back-to-top button
+    document.querySelectorAll('[data-back-to-top]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+
+    // Instant client-side tabs (e.g. Admin Dashboard)
+    document.querySelectorAll('[data-tab-group]').forEach((group) => {
+        const triggers = Array.from(group.querySelectorAll('[data-tab-trigger]'));
+        const panels = Array.from(group.querySelectorAll('[data-tab-panel]'));
+
+        const activate = (tabName, updateUrl = false) => {
+            triggers.forEach((btn) => {
+                const isActive = btn.getAttribute('data-tab-trigger') === tabName;
+                btn.setAttribute('aria-selected', String(isActive));
+                btn.classList.toggle('border-brand-500', isActive);
+                btn.classList.toggle('bg-secondary', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('border-stone-300', !isActive);
+                btn.classList.toggle('bg-surface', !isActive);
+                btn.classList.toggle('text-ink', !isActive);
+            });
+
+            panels.forEach((panel) => {
+                const isActive = panel.getAttribute('data-tab-panel') === tabName;
+                panel.classList.toggle('hidden', !isActive);
+            });
+
+            if (updateUrl && window.history && window.history.replaceState) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('tab', tabName);
+                window.history.replaceState({}, '', url.toString());
+            }
+
+            // Ensure Chart.js canvases resize cleanly when revealed
+            window.dispatchEvent(new Event('resize'));
+        };
+
+        triggers.forEach((btn) => {
+            btn.addEventListener('click', (event) => {
+                event.preventDefault();
+                const tabName = btn.getAttribute('data-tab-trigger');
+                if (tabName) {
+                    activate(tabName, true);
+                }
+            });
+        });
+    });
 });

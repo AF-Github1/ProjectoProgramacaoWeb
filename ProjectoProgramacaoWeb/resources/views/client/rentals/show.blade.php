@@ -14,10 +14,6 @@
             && ($client?->can('requestSupport', $rental) ?? false);
 
         $supportTypeLabels = \App\Http\Controllers\Client\SupportRequestController::SUPPORT_TYPES;
-
-        $hasExtendRoute = \Illuminate\Support\Facades\Route::has('client.rentals.extend.create');
-        $hasSupportRoute = \Illuminate\Support\Facades\Route::has('client.rentals.support.create');
-        $hasReturnRoute = \Illuminate\Support\Facades\Route::has('client.rentals.return');
     @endphp
 
     <x-breadcrumbs :items="[
@@ -313,7 +309,7 @@
 
                     @if ($canExtend)
                         <x-button
-                            :href="$hasExtendRoute ? route('client.rentals.extend.create', $rental) : '#'"
+                            :href="route('client.rentals.extend.create', $rental)"
                             variant="primary"
                             class="w-full"
                         >
@@ -323,7 +319,7 @@
 
                     @if ($canSupport)
                         <x-button
-                            :href="$hasSupportRoute ? route('client.rentals.support.create', $rental) : '#'"
+                            :href="route('client.rentals.support.create', $rental)"
                             variant="secondary"
                             class="w-full"
                         >
@@ -363,7 +359,7 @@
         </aside>
     </div>
 
-    @if ($canReturn && $hasReturnRoute)
+    @if ($canReturn)
         <x-modal-confirm
             id="return-rental-modal"
             title="Registar devolução do aluguer #{{ $rental->id_record }}"

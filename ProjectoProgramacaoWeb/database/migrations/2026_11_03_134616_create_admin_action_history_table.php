@@ -18,9 +18,9 @@ return new class extends Migration
             $table->date('action_date');
 
             $table->foreign('id_admin')
-                  ->references('id_admin')
-                  ->on('admin')
-                  ->onDelete('cascade');
+                ->references('id_admin')
+                ->on('admin')
+                ->onDelete('cascade');
         });
     }
 

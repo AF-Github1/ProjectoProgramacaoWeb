@@ -19,19 +19,19 @@ return new class extends Migration
             $table->integer('id_record');
 
             $table->foreign('user')
-                  ->references('id_user')
-                  ->on('client')
-                  ->onDelete('cascade');
+                ->references('id_user')
+                ->on('client')
+                ->onDelete('cascade');
 
             $table->foreign('technician')
-                  ->references('id_technician')
-                  ->on('technician')
-                  ->onDelete('set null');
+                ->references('id_technician')
+                ->on('technician')
+                ->onDelete('set null');
 
             $table->foreign('id_record')
-                  ->references('id_record')
-                  ->on('rental_record')
-                  ->onDelete('cascade');
+                ->references('id_record')
+                ->on('rental_record')
+                ->onDelete('cascade');
         });
     }
 

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\Admin;
+use App\Services\AdminActionLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -12,6 +14,8 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    public function __construct(private readonly AdminActionLogger $logger) {}
+
     public function create(): View
     {
         return view('auth.login');
@@ -47,9 +51,14 @@ class LoginController extends Controller
             RateLimiter::clear($throttleKey);
             Auth::guard('client')->logout();
             $request->session()->regenerate();
-            $this->discardCrossRoleIntended($request, ['/conta', '/carrinho', '/checkout']);
+            $request->session()->forget('url.intended');
 
-            return redirect()->intended(route('admin.dashboard'));
+            $admin = Auth::guard('admin')->user();
+            if ($admin instanceof Admin) {
+                $this->logger->log($admin, 'Iniciou sessão no painel de administração.');
+            }
+
+            return redirect()->route('admin.dashboard');
         }
 
         RateLimiter::hit($throttleKey);
