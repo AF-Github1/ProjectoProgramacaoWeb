@@ -1,6 +1,6 @@
 # Alugueres Construção Civil Lda.
 
-Plataforma Web em **Laravel 12** para aluguer de equipamento e veículos de construção (Programação Web 2026/27, Universidade dos Açores — Grupo 3).
+Plataforma Web em Laravel  para aluguer de equipamento e veículos de construção (Programação Web 2026/27, Universidade dos Açores — Grupo 3).
 
 ## Funcionalidades
 

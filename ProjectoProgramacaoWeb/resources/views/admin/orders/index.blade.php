@@ -75,7 +75,7 @@
         </form>
     </div>
 
-    {{-- Category-aware Breakdown Cards (replaces generic global count) --}}
+    {{-- Category-aware Breakdown Cards --}}
     <section aria-label="Resumo dos pedidos filtrados" class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <x-stat-card
             label="Pendentes"
