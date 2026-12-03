@@ -63,6 +63,11 @@ class AppServiceProvider extends ServiceProvider
             fn ($user): bool => $user instanceof Admin && $user->isFull()
         );
 
+        Gate::define(
+            'admin.purge-equipment',
+            fn ($user): bool => $user instanceof Admin && $user->isFull()
+        );
+
         View::composer('layouts.app', NavigationComposer::class);
     }
 }

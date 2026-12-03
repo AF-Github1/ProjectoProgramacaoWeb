@@ -99,7 +99,7 @@ class LocationController extends Controller
             return response()->json(['message' => 'Obras de clientes não podem ser eliminadas por este endpoint.'], 422);
         }
 
-        if ($location->equipment()->exists()) {
+        if ($location->equipment()->withTrashed()->exists()) {
             return response()->json([
                 'message' => 'Não é possível eliminar o local porque existem equipamentos alocados.',
             ], 422);

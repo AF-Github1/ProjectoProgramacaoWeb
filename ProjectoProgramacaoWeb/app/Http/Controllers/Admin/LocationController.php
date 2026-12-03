@@ -128,7 +128,7 @@ class LocationController extends Controller
                 ->with('error', 'As obras pertencem aos clientes e não podem ser eliminadas aqui.');
         }
 
-        if ($location->equipment()->exists()) {
+        if ($location->equipment()->withTrashed()->exists()) {
             return redirect()
                 ->route('admin.locations.index')
                 ->with('error', "Não é possível eliminar o local \"{$location->name}\" porque existem equipamentos alocados neste local.");

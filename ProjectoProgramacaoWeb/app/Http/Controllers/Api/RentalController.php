@@ -58,7 +58,7 @@ class RentalController extends Controller
 
         $validated = $request->validate([
             'pins' => ['required', 'array', 'min:1'],
-            'pins.*' => ['required', 'integer', 'exists:equipment,pin'],
+            'pins.*' => ['required', 'integer', Rule::exists('equipment', 'pin')->whereNull('deleted_at')],
             'from' => ['required', 'date', 'after_or_equal:today'],
             'until' => ['required', 'date', 'after_or_equal:from'],
             'id_location' => [

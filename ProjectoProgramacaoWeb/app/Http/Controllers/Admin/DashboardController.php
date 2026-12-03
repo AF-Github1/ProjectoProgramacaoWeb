@@ -41,12 +41,20 @@ class DashboardController extends Controller
 
         $showClaimed = $admin->isFull() && $request->boolean('show_claimed');
 
+        $hasEquipmentFilter = $request->boolean('eq_filter');
+        $includeActive = $hasEquipmentFilter ? $request->boolean('include_active') : true;
+        $includeDiscarded = $hasEquipmentFilter ? $request->boolean('include_discarded') : true;
+
         $fleet = $stats->fleetCounts($categoryId);
         $counts = $stats->statusCounts(null, $categoryId);
-        $revenue = $stats->revenueSummary($categoryId);
-        $usage = $stats->usageByMonth(null, 12, $categoryId);
-        $spend = $stats->spendByMonth(null, 12, $categoryId);
-        $topCategories = $stats->topCategoriesByEquipmentDays(5, 12);
+        $revenue = $stats->revenueSummary($categoryId, $includeActive, $includeDiscarded);
+        $usage = $stats->usageByMonth(null, 12, $categoryId, $includeActive, $includeDiscarded);
+        $usageActive = $includeActive ? $stats->usageByMonth(null, 12, $categoryId, true, false) : null;
+        $usageDiscarded = $includeDiscarded ? $stats->usageByMonth(null, 12, $categoryId, false, true) : null;
+        $spend = $stats->spendByMonth(null, 12, $categoryId, $includeActive, $includeDiscarded);
+        $spendActive = $includeActive ? $stats->spendByMonth(null, 12, $categoryId, true, false) : null;
+        $spendDiscarded = $includeDiscarded ? $stats->spendByMonth(null, 12, $categoryId, false, true) : null;
+        $topCategories = $stats->topCategoriesByEquipmentDays(5, 12, $includeActive, $includeDiscarded);
 
         $search = $request->query('q');
         $sort = $request->query('sort', 'name');
@@ -122,7 +130,7 @@ class DashboardController extends Controller
             $activeTab = $requestedTab;
         } elseif ($request->filled('q') || $request->filled('sort') || $request->filled('page')) {
             $activeTab = 'clients';
-        } elseif ($categoryId !== null) {
+        } elseif ($categoryId !== null || $hasEquipmentFilter) {
             $activeTab = 'stats';
         } elseif ($orderCategoryId !== null) {
             $activeTab = 'orders';
@@ -132,35 +140,54 @@ class DashboardController extends Controller
 
         $scopeSuffix = $selectedCategory ? " ({$selectedCategory->name})" : ' (global)';
 
+        $usageDatasets = [];
+        if ($includeActive && $usageActive !== null) {
+            $usageDatasets[] = [
+                'label' => 'Dias-equipamento (ativos)'.$scopeSuffix,
+                'data' => $usageActive['equipment_days'],
+                'borderColorToken' => '--color-brand-600',
+                'backgroundColorToken' => '--color-brand-500',
+                'backgroundAlpha' => 0.15,
+                'fill' => true,
+                'tension' => 0.25,
+                'borderWidth' => 2,
+                'yAxisID' => 'y',
+            ];
+        }
+        if ($includeDiscarded && $usageDiscarded !== null) {
+            $usageDatasets[] = [
+                'label' => 'Dias-equipamento (descartados)'.$scopeSuffix,
+                'data' => $usageDiscarded['equipment_days'],
+                'borderColorToken' => '--color-ink-muted',
+                'backgroundColorToken' => '--color-ink-muted',
+                'backgroundAlpha' => 0.12,
+                'fill' => true,
+                'tension' => 0.25,
+                'borderWidth' => 2,
+                'borderDash' => [6, 3],
+                'yAxisID' => 'y',
+            ];
+        }
+        if ($includeActive || $includeDiscarded) {
+            $usageDatasets[] = [
+                'label' => 'Alugueres iniciados',
+                'data' => $usage['rentals'],
+                'borderColorToken' => '--color-secondary',
+                'backgroundColorToken' => '--color-secondary',
+                'backgroundAlpha' => 0.08,
+                'fill' => false,
+                'tension' => 0.25,
+                'borderWidth' => 2,
+                'borderDash' => [5, 5],
+                'yAxisID' => 'y1',
+            ];
+        }
+
         $usageChartConfig = [
             'type' => 'line',
             'data' => [
                 'labels' => $usage['labels'],
-                'datasets' => [
-                    [
-                        'label' => 'Dias-equipamento'.$scopeSuffix,
-                        'data' => $usage['equipment_days'],
-                        'borderColorToken' => '--color-brand-600',
-                        'backgroundColorToken' => '--color-brand-500',
-                        'backgroundAlpha' => 0.15,
-                        'fill' => true,
-                        'tension' => 0.25,
-                        'borderWidth' => 2,
-                        'yAxisID' => 'y',
-                    ],
-                    [
-                        'label' => 'Alugueres iniciados',
-                        'data' => $usage['rentals'],
-                        'borderColorToken' => '--color-secondary',
-                        'backgroundColorToken' => '--color-secondary',
-                        'backgroundAlpha' => 0.08,
-                        'fill' => false,
-                        'tension' => 0.25,
-                        'borderWidth' => 2,
-                        'borderDash' => [5, 5],
-                        'yAxisID' => 'y1',
-                    ],
-                ],
+                'datasets' => $usageDatasets,
             ],
             'options' => [
                 'interaction' => ['mode' => 'index', 'intersect' => false],
@@ -183,24 +210,43 @@ class DashboardController extends Controller
             ],
         ];
 
+        $revenueDatasets = [];
+        if ($includeActive && $spendActive !== null) {
+            $revenueDatasets[] = [
+                'label' => 'Receita — Ativos (€)'.$scopeSuffix,
+                'data' => $spendActive['amounts'],
+                'backgroundColorToken' => '--color-brand-500',
+                'backgroundAlpha' => 0.85,
+                'borderColorToken' => '--color-brand-700',
+                'borderWidth' => 1,
+                'stack' => 'revenue',
+            ];
+        }
+        if ($includeDiscarded && $spendDiscarded !== null) {
+            $revenueDatasets[] = [
+                'label' => 'Receita — Descartados (€)'.$scopeSuffix,
+                'data' => $spendDiscarded['amounts'],
+                'backgroundColorToken' => '--color-ink-muted',
+                'backgroundAlpha' => 0.6,
+                'borderColorToken' => '--color-secondary',
+                'borderWidth' => 1,
+                'stack' => 'revenue',
+            ];
+        }
+
         $revenueChartConfig = [
             'type' => 'bar',
             'data' => [
                 'labels' => $spend['labels'],
-                'datasets' => [
-                    [
-                        'label' => 'Receita mensal (€)'.$scopeSuffix,
-                        'data' => $spend['amounts'],
-                        'backgroundColorToken' => '--color-brand-500',
-                        'backgroundAlpha' => 0.85,
-                        'borderColorToken' => '--color-brand-700',
-                        'borderWidth' => 1,
-                    ],
-                ],
+                'datasets' => $revenueDatasets,
             ],
             'options' => [
                 'scales' => [
+                    'x' => [
+                        'stacked' => true,
+                    ],
                     'y' => [
+                        'stacked' => true,
                         'beginAtZero' => true,
                         'title' => ['display' => true, 'text' => 'Euros (€)'],
                     ],
@@ -208,27 +254,46 @@ class DashboardController extends Controller
             ],
         ];
 
+        $topCategoriesDatasets = [];
+        if ($includeActive) {
+            $topCategoriesDatasets[] = [
+                'label' => 'Ativos (dias-equipamento)',
+                'data' => $topCategories['active_days'],
+                'backgroundColorToken' => '--color-secondary',
+                'backgroundAlpha' => 0.85,
+                'borderColorToken' => '--color-brand-500',
+                'borderWidth' => 2,
+                'stack' => 'categories',
+            ];
+        }
+        if ($includeDiscarded) {
+            $topCategoriesDatasets[] = [
+                'label' => 'Descartados (dias-equipamento)',
+                'data' => $topCategories['discarded_days'],
+                'backgroundColorToken' => '--color-ink-muted',
+                'backgroundAlpha' => 0.6,
+                'borderColorToken' => '--color-secondary',
+                'borderWidth' => 1,
+                'stack' => 'categories',
+            ];
+        }
+
         $topCategoriesChartConfig = [
             'type' => 'bar',
             'data' => [
                 'labels' => $topCategories['labels'],
-                'datasets' => [
-                    [
-                        'label' => 'Dias-equipamento (12 meses)',
-                        'data' => $topCategories['equipment_days'],
-                        'backgroundColorToken' => '--color-secondary',
-                        'backgroundAlpha' => 0.85,
-                        'borderColorToken' => '--color-brand-500',
-                        'borderWidth' => 2,
-                    ],
-                ],
+                'datasets' => $topCategoriesDatasets,
             ],
             'options' => [
                 'indexAxis' => 'y',
                 'scales' => [
                     'x' => [
+                        'stacked' => true,
                         'beginAtZero' => true,
                         'ticks' => ['precision' => 0],
+                    ],
+                    'y' => [
+                        'stacked' => true,
                     ],
                 ],
             ],
@@ -240,6 +305,8 @@ class DashboardController extends Controller
             'categories' => $categories,
             'categoryId' => $categoryId,
             'selectedCategory' => $selectedCategory,
+            'includeActive' => $includeActive,
+            'includeDiscarded' => $includeDiscarded,
             'orderCategoryId' => $orderCategoryId,
             'selectedOrderCategory' => $selectedOrderCategory,
             'showClaimed' => $showClaimed,

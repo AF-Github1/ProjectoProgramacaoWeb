@@ -100,7 +100,7 @@ class CategoryController extends Controller
 
     public function destroy(Request $request, Category $category): RedirectResponse
     {
-        if ($category->equipment()->exists()) {
+        if ($category->equipment()->withTrashed()->exists()) {
             return redirect()
                 ->route('admin.categories.index')
                 ->with('error', "Não é possível eliminar a categoria \"{$category->name}\" porque tem equipamentos associados.");

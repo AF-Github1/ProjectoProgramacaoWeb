@@ -32,55 +32,39 @@
     </div>
 
     <div data-tab-group>
-        {{-- Priority Alerts Strip (always immediately visible at top of dashboard) --}}
+        {{-- Priority Alerts Strip (read-only informational overview) --}}
         <section aria-label="Resumo de alertas prioritários" class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <button
-                type="button"
-                data-tab-trigger="alerts"
-                class="card border-t-4 text-left transition-colors hover:bg-accent-50 {{ $overdueRentals->isNotEmpty() ? 'border-t-status-overdue' : 'border-t-brand-500' }} p-4"
-            >
+            <div class="card border-t-4 {{ $overdueRentals->isNotEmpty() ? 'border-t-status-overdue' : 'border-t-brand-500' }} p-4">
                 <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Alugueres em atraso</p>
                 <p class="mt-1.5 font-display text-2xl font-bold {{ $overdueRentals->isNotEmpty() ? 'text-status-overdue' : 'text-ink' }}">
                     {{ $overdueRentals->count() }}
                 </p>
                 <p class="mt-1 text-xs text-ink-muted">Na sua fila visível</p>
-            </button>
+            </div>
 
-            <button
-                type="button"
-                data-tab-trigger="alerts"
-                class="card border-t-4 border-t-brand-500 p-4 text-left transition-colors hover:bg-accent-50"
-            >
+            <div class="card border-t-4 border-t-brand-500 p-4">
                 <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Pedidos pendentes</p>
                 <p class="mt-1.5 font-display text-2xl font-bold {{ $pendingOrders->isNotEmpty() ? 'text-brand-700' : 'text-ink' }}">
                     {{ $pendingOrders->count() }}
                 </p>
                 <p class="mt-1 text-xs text-ink-muted">Assistência &amp; prolongamentos</p>
-            </button>
+            </div>
 
-            <button
-                type="button"
-                data-tab-trigger="alerts"
-                class="card border-t-4 border-t-secondary p-4 text-left transition-colors hover:bg-accent-50"
-            >
+            <div class="card border-t-4 border-t-secondary p-4">
                 <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Em tratamento por si</p>
                 <p class="mt-1.5 font-display text-2xl font-bold text-ink">
                     {{ $myClaimedCount }}
                 </p>
                 <p class="mt-1 text-xs text-ink-muted">Tickets sob a sua gestão</p>
-            </button>
+            </div>
 
-            <button
-                type="button"
-                data-tab-trigger="stats"
-                class="card border-t-4 border-t-stone-400 p-4 text-left transition-colors hover:bg-accent-50"
-            >
+            <div class="card border-t-4 border-t-stone-400 p-4">
                 <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Alugueres ativos</p>
                 <p class="mt-1.5 font-display text-2xl font-bold text-ink">
                     {{ $counts['active'] }}
                 </p>
                 <p class="mt-1 text-xs text-ink-muted">Frota disponível hoje: {{ $fleet['available'] }}/{{ $fleet['total'] }}</p>
-            </button>
+            </div>
         </section>
 
         {{-- Instant Switching Tab Bar --}}
@@ -383,10 +367,11 @@
             aria-label="Indicadores e gráficos"
             class="space-y-6 {{ $activeTab === 'stats' ? '' : 'hidden' }}"
         >
-            {{-- Category Filter Bar --}}
+            {{-- Category & Equipment Status Filter Bar --}}
             <form method="GET" action="{{ route('admin.dashboard') }}" class="card flex flex-wrap items-end justify-between gap-4 p-4">
                 <input type="hidden" name="tab" value="stats">
-                <div class="flex flex-wrap items-end gap-3">
+                <input type="hidden" name="eq_filter" value="1">
+                <div class="flex flex-wrap items-end gap-4">
                     <div>
                         <label for="stats-category-filter" class="form-label">Filtrar indicadores por categoria</label>
                         <select id="stats-category-filter" name="category" class="input mt-1 w-64">
@@ -398,8 +383,37 @@
                             @endforeach
                         </select>
                     </div>
+
+                    <fieldset class="flex flex-col gap-1">
+                        <legend class="form-label">Estado do equipamento nos gráficos</legend>
+                        <div class="mt-1 flex flex-wrap items-center gap-4">
+                            <label for="stats-include-active" class="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
+                                <input
+                                    id="stats-include-active"
+                                    type="checkbox"
+                                    name="include_active"
+                                    value="1"
+                                    @checked($includeActive)
+                                    class="h-4 w-4 border-stone-300 accent-brand-500"
+                                >
+                                <span>Ativos</span>
+                            </label>
+                            <label for="stats-include-discarded" class="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
+                                <input
+                                    id="stats-include-discarded"
+                                    type="checkbox"
+                                    name="include_discarded"
+                                    value="1"
+                                    @checked($includeDiscarded)
+                                    class="h-4 w-4 border-stone-300 accent-brand-500"
+                                >
+                                <span>Descartados (histórico)</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
                     <button type="submit" class="btn btn-primary btn-sm">Aplicar filtro</button>
-                    @if ($selectedCategory)
+                    @if ($selectedCategory || ! $includeActive || ! $includeDiscarded)
                         <a href="{{ route('admin.dashboard', ['tab' => 'stats']) }}" class="btn btn-ghost btn-sm">
                             Limpar filtro
                         </a>
@@ -407,10 +421,16 @@
                 </div>
 
                 <p class="text-xs text-ink-muted">
-                    @if ($selectedCategory)
-                        A analisar exclusivamente a categoria <strong class="text-ink">{{ $selectedCategory->name }}</strong>.
+                    @if (! $includeActive && ! $includeDiscarded)
+                        <strong class="text-status-overdue">Nenhum estado selecionado</strong> — os gráficos não apresentam séries até selecionar ativos e/ou descartados.
+                    @elseif ($includeActive && ! $includeDiscarded)
+                        A mostrar apenas <strong class="text-ink">equipamentos ativos</strong>{{ $selectedCategory ? ' na categoria ' . $selectedCategory->name : '' }}.
+                    @elseif (! $includeActive && $includeDiscarded)
+                        A mostrar apenas <strong class="text-ink">equipamentos descartados (histórico)</strong>{{ $selectedCategory ? ' na categoria ' . $selectedCategory->name : '' }}.
+                    @elseif ($selectedCategory)
+                        A analisar <strong class="text-ink">ativos e descartados</strong> na categoria <strong class="text-ink">{{ $selectedCategory->name }}</strong>.
                     @else
-                        Filtre por categoria para evitar que itens leves (ex.: baterias) distorçam métricas de maquinaria pesada.
+                        A acompanhar <strong class="text-ink">equipamentos ativos e descartados</strong> em simultâneo nos gráficos.
                     @endif
                 </p>
             </form>

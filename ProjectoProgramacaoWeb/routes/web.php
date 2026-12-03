@@ -238,11 +238,19 @@ Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
                     ->whereNumber('status_record');
             });
 
+            Route::middleware('can:admin.purge-equipment')->group(function () {
+                Route::delete('equipamentos/{equipment}/purgar', [AdminEquipmentController::class, 'purge'])
+                    ->withTrashed()
+                    ->whereNumber('equipment')
+                    ->name('equipment.purge');
+            });
+
             Route::resource('equipamentos', AdminEquipmentController::class)
                 ->only(['index', 'show'])
                 ->names('equipment')
                 ->parameters(['equipamentos' => 'equipment'])
-                ->whereNumber('equipment');
+                ->whereNumber('equipment')
+                ->withTrashed(['show']);
 
             Route::resource('especificacoes', AdminSpecificationController::class)
                 ->only(['index', 'show'])

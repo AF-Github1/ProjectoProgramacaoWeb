@@ -23,9 +23,16 @@
         </div>
 
         <div class="flex gap-2">
-            <a href="{{ route('catalog.show', $equipment) }}" class="btn btn-ghost btn-sm">Ver no catálogo</a>
-            @can('admin.manage-inventory')
-                <a href="{{ route('admin.equipment.edit', $equipment) }}" class="btn btn-primary btn-sm">Editar</a>
+            @if (! $equipment->trashed())
+                <a href="{{ route('catalog.show', $equipment) }}" class="btn btn-ghost btn-sm">Ver no catálogo</a>
+                @can('admin.manage-inventory')
+                    <a href="{{ route('admin.equipment.edit', $equipment) }}" class="btn btn-primary btn-sm">Editar</a>
+                @endcan
+            @endif
+            @can('admin.purge-equipment')
+                <button type="button" data-modal-open="purge-eq-show-{{ $equipment->pin }}" class="btn btn-danger btn-sm">
+                    Purgar permanentemente
+                </button>
             @endcan
         </div>
     </div>
@@ -44,4 +51,15 @@
 
         @include('partials.equipment-history')
     </div>
+
+    @can('admin.purge-equipment')
+        <x-modal-confirm
+            id="purge-eq-show-{{ $equipment->pin }}"
+            title="Purgar permanentemente PIN #{{ $equipment->pin }}"
+            message="ATENÇÃO: Esta ação remove definitivamente {{ $equipment->name }} e elimina todas as suas associações históricas de alugueres e registos de estado. Não pode ser desfeita."
+            :action="route('admin.equipment.purge', $equipment)"
+            method="DELETE"
+            confirm-label="Purgar permanentemente"
+        />
+    @endcan
 @endsection

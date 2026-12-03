@@ -109,7 +109,7 @@ Route::prefix('v1')->name('api.')->group(function () {
                 ->whereNumber('status_record');
         });
 
-        // Full-admin-only mutations (force-update rentals + client CRUD)
+        // Full-admin-only mutations (force-update rentals + client CRUD + equipment purge)
         Route::middleware('can:admin.force-edit-clients')->group(function () {
             Route::match(['put', 'patch'], '/rentals/{rental}', [RentalController::class, 'update'])
                 ->whereNumber('rental')
@@ -118,6 +118,13 @@ Route::prefix('v1')->name('api.')->group(function () {
             Route::apiResource('clients', ClientController::class)
                 ->only(['store', 'update', 'destroy'])
                 ->whereNumber('client');
+        });
+
+        Route::middleware('can:admin.purge-equipment')->group(function () {
+            Route::delete('/equipment/{equipment}/purge', [EquipmentController::class, 'purge'])
+                ->withTrashed()
+                ->whereNumber('equipment')
+                ->name('equipment.purge');
         });
     });
 });

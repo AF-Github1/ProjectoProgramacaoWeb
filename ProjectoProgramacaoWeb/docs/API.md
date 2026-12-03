@@ -17,7 +17,7 @@ Accept: application/json
 curl -X POST http://127.0.0.1:8000/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
-  -d '{"email":"cliente@demo.pt","password":"password","device_name":"curl"}'
+  -d '{"email":"client@client.com","password":"password","device_name":"curl"}'
 ```
 
 Resposta (`200 OK`):
@@ -26,7 +26,7 @@ Resposta (`200 OK`):
 {
   "token": "1|...",
   "type": "client",
-  "user": { "id_user": 1, "name": "...", "email": "cliente@demo.pt" }
+  "user": { "id_user": 1, "name": "...", "email": "client@client.com" }
 }
 ```
 

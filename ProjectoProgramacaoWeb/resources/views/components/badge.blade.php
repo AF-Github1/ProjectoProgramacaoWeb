@@ -13,7 +13,11 @@
         'reserved' => ['status-reserved', 'Reservado'],
         'active', 'approved' => ['status-active', 'Ativo'],
         'returned', 'completed', 'available' => ['status-returned', $value === 'available' ? 'Disponível' : ($value === 'completed' ? 'Concluído' : 'Devolvido')],
-        'cancelled', 'rejected' => ['status-cancelled', $value === 'rejected' ? 'Rejeitado' : 'Cancelado'],
+        'cancelled', 'rejected', 'discarded' => ['status-cancelled', match ($value) {
+            'rejected' => 'Rejeitado',
+            'discarded' => 'Descartado',
+            default => 'Cancelado',
+        }],
         'overdue', 'maintenance', 'unavailable' => ['status-overdue', match ($value) {
             'maintenance' => 'Em manutenção',
             'unavailable' => 'Indisponível',

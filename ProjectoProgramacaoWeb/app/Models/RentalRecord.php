@@ -96,7 +96,8 @@ class RentalRecord extends Model
 
     public function equipment(): BelongsToMany
     {
-        return $this->belongsToMany(Equipment::class, 'equipment_order', 'id_record', 'pin');
+        return $this->belongsToMany(Equipment::class, 'equipment_order', 'id_record', 'pin')
+            ->withTrashed();
     }
 
     public function destination(): BelongsTo
