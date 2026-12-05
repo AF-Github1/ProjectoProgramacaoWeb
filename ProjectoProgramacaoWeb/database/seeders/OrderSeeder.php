@@ -42,10 +42,10 @@ class OrderSeeder extends Seeder
         $pendingPool = $activeRentals->take(10)->values();
         foreach ($pendingPool as $idx => $rental) {
             $isSupport = $idx < 7;
-            $isOutlier = $idx === 0; // Outlier: major emergency breakdown requesting 4 technicians
+            $isOutlier = $idx === 0; // Outlier: major emergency breakdown requesting 3 technicians
 
             if ($isSupport) {
-                $techReq = $isOutlier ? min(4, $technicians->count()) : random_int(1, 2);
+                $techReq = $isOutlier ? min(3, $technicians->count()) : random_int(1, 2);
                 $order = Order::create([
                     'user' => $rental->id_user,
                     'technician' => null,
@@ -110,7 +110,7 @@ class OrderSeeder extends Seeder
 
             if ($isSupport) {
                 $techCount = $isOutlier
-                    ? min(4, $technicians->count())
+                    ? min(3, $technicians->count())
                     : min(random_int(1, 2), $technicians->count());
                 $assigned = $technicians->random($techCount);
                 $lead = $assigned->first();

@@ -9,9 +9,11 @@
         : (is_string($status) ? $status : '');
 
     [$badgeClass, $defaultLabel] = match ($value) {
-        'pending_payment', 'pending' => ['status-pending', 'Pagamento pendente'],
+        'pending_payment' => ['status-pending', 'Pagamento pendente'],
+        'pending' => ['status-pending', 'Pendente'],
         'reserved' => ['status-reserved', 'Reservado'],
-        'active', 'approved' => ['status-active', 'Ativo'],
+        'active' => ['status-active', 'Ativo'],
+        'approved' => ['status-active', 'Aprovado'],
         'returned', 'completed', 'available' => ['status-returned', $value === 'available' ? 'Disponível' : ($value === 'completed' ? 'Concluído' : 'Devolvido')],
         'cancelled', 'rejected', 'discarded' => ['status-cancelled', match ($value) {
             'rejected' => 'Rejeitado',

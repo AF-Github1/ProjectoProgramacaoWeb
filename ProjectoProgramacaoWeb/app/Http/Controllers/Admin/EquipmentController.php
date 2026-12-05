@@ -162,6 +162,22 @@ class EquipmentController extends Controller
             ->with('success', "Equipamento PIN #{$pin} descartado. O histórico de utilização e manutenção foi preservado.");
     }
 
+    public function restore(Request $request, Equipment $equipment): RedirectResponse
+    {
+        if ($equipment->trashed()) {
+            $equipment->restore();
+
+            $this->logger->log(
+                $request->user('admin'),
+                "Restaurou o equipamento PIN {$equipment->pin}."
+            );
+        }
+
+        return redirect()
+            ->route('admin.equipment.show', $equipment)
+            ->with('success', "Equipamento PIN #{$equipment->pin} restaurado e novamente ativo no catálogo.");
+    }
+
     public function purge(Request $request, Equipment $equipment): RedirectResponse
     {
         try {

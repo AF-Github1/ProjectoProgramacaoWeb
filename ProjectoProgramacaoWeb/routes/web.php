@@ -57,7 +57,9 @@ Route::middleware('guest:client,admin')->group(function () {
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 
     Route::get('/registo', [RegisterController::class, 'create'])->name('register');
-    Route::post('/registo', [RegisterController::class, 'store'])->name('register.store');
+    Route::post('/registo', [RegisterController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('register.store');
 });
 
 Route::post('/logout', [LogoutController::class, 'destroy'])
@@ -206,6 +208,11 @@ Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
                     ->names('equipment')
                     ->parameters(['equipamentos' => 'equipment'])
                     ->whereNumber('equipment');
+
+                Route::post('equipamentos/{equipment}/restaurar', [AdminEquipmentController::class, 'restore'])
+                    ->withTrashed()
+                    ->whereNumber('equipment')
+                    ->name('equipment.restore');
 
                 Route::resource('especificacoes', AdminSpecificationController::class)
                     ->except(['index', 'show'])

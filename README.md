@@ -35,6 +35,12 @@ Para iniciar localmente:
 php artisan serve
 ```
 
+Para ativar automaticamente reservas cuja data de início chegou (`rentals:activate-due`), execute também o agendador em desenvolvimento (ou configure cron em produção):
+
+```bash
+php artisan schedule:work
+```
+
 ## Testes
 
 A suite de testes corre em SQLite `:memory:` (configurada em `phpunit.xml`):
@@ -50,10 +56,10 @@ Palavra-passe de todas as contas demo: **`password`**
 
 | Conta | E-mail | Perfil |
 |---|---|---|
-| Cliente (com histórico) | `cliente@demo.pt` | Cliente |
-| Administrador Total | `admin@demo.pt` | Admin (`full`) |
-| Gestor Operacional | `gestor@demo.pt` | Admin (`partial`) |
-| Auditor Só Leitura | `leitura@demo.pt` | Admin (`read_only`) |
+| Cliente (com histórico) | `client@client.com` | Cliente |
+| Administrador Total | `admin@admin.com` | Admin (`full`) |
+| Gestor Operacional | `partial@partial.com` | Admin (`partial`) |
+| Auditor Só Leitura | `readonly@readonly.com` | Admin (`read_only`) |
 
 ## Arquitetura e Padrões
 

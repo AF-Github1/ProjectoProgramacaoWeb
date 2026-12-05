@@ -11,7 +11,7 @@ use App\Http\Controllers\Api\StatusRecordController;
 use App\Http\Controllers\Api\TechnicianController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->name('api.')->group(function () {
+Route::prefix('v1')->middleware('throttle:60,1')->name('api.')->group(function () {
     // Public auth
     Route::post('/auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:10,1')

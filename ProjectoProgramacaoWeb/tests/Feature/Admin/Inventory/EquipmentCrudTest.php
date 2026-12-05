@@ -198,4 +198,24 @@ class EquipmentCrudTest extends TestCase
         $this->assertDatabaseMissing('status_record', ['id_status_record' => $statusRecord->id_status_record]);
         $this->assertSame(1, AdminActionHistory::where('id_admin', $full->id_admin)->count());
     }
+
+    public function test_inventory_manager_can_restore_discarded_equipment_while_read_only_gets_403(): void
+    {
+        $readOnly = Admin::factory()->readOnly()->create();
+        $partial = Admin::factory()->partial()->create();
+        $unit = Equipment::factory()->create();
+        $unit->delete();
+
+        $this->actingAs($readOnly, 'admin')
+            ->post(route('admin.equipment.restore', $unit))
+            ->assertStatus(403);
+
+        $this->actingAs($partial, 'admin')
+            ->post(route('admin.equipment.restore', $unit))
+            ->assertRedirect(route('admin.equipment.show', $unit))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('equipment', ['pin' => $unit->pin, 'deleted_at' => null]);
+        $this->assertSame(1, AdminActionHistory::where('id_admin', $partial->id_admin)->count());
+    }
 }

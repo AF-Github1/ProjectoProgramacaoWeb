@@ -61,20 +61,27 @@ class DashboardController extends Controller
         $dir = $request->query('dir', 'asc');
         $clients = $stats->clientSummaries($search, $sort, $dir, 10);
 
-        $overdueRentals = RentalRecord::query()
-            ->with(['client', 'equipment.specification', 'equipment.category', 'claimedBy'])
+        $overdueQuery = RentalRecord::query()
             ->where('order_status', RentalStatus::Active->value)
             ->whereDate('max_return_date', '<', today()->toDateString())
-            ->visibleInQueueFor($admin, $showClaimed)
+            ->visibleInQueueFor($admin, $showClaimed);
+
+        $overdueTotalCount = (clone $overdueQuery)->count();
+
+        $overdueRentals = $overdueQuery
+            ->with(['client', 'equipment.specification', 'equipment.category', 'claimedBy'])
             ->orderBy('max_return_date')
             ->limit(25)
             ->get();
 
-        $pendingOrders = Order::query()
-            ->with(['client', 'rental.equipment.category', 'technicians', 'claimedBy'])
+        $pendingOrdersQuery = Order::query()
             ->where('status', 'pending')
-            ->when($orderCategoryId !== null, fn ($q) => $q->whereHas('rental.equipment', fn ($eq) => $eq->where('id_category', $orderCategoryId)))
-            ->visibleInQueueFor($admin, $showClaimed)
+            ->visibleInQueueFor($admin, $showClaimed);
+
+        $pendingOrdersTotalCount = (clone $pendingOrdersQuery)->count();
+
+        $pendingOrders = $pendingOrdersQuery
+            ->with(['client', 'rental.equipment.category', 'technicians', 'claimedBy'])
             ->orderByDesc('id')
             ->limit(25)
             ->get();
@@ -85,20 +92,29 @@ class DashboardController extends Controller
             ->whereDate('max_return_date', '<', today()->toDateString())
             ->whereNotNull('claimed_by_admin_id')
             ->where('claimed_by_admin_id', '!=', $admin->id_admin)
-            ->where('claimed_at', '>=', $cutoff)
+            ->where('claimed_at', '>', $cutoff)
             ->count();
 
         $hiddenClaimedOrdersCount = Order::query()
             ->where('status', 'pending')
             ->whereNotNull('claimed_by_admin_id')
             ->where('claimed_by_admin_id', '!=', $admin->id_admin)
-            ->where('claimed_at', '>=', $cutoff)
+            ->where('claimed_at', '>', $cutoff)
             ->count();
 
         $hiddenClaimedCount = $hiddenClaimedRentalsCount + $hiddenClaimedOrdersCount;
 
-        $myClaimedCount = $overdueRentals->filter(fn (RentalRecord $r): bool => $r->isClaimedBy($admin))->count()
-            + $pendingOrders->filter(fn (Order $o): bool => $o->isClaimedBy($admin))->count();
+        $myClaimedCount = RentalRecord::query()
+            ->where('order_status', RentalStatus::Active->value)
+            ->whereDate('max_return_date', '<', today()->toDateString())
+            ->where('claimed_by_admin_id', $admin->id_admin)
+            ->where('claimed_at', '>', $cutoff)
+            ->count()
+            + Order::query()
+                ->where('status', 'pending')
+                ->where('claimed_by_admin_id', $admin->id_admin)
+                ->where('claimed_at', '>', $cutoff)
+                ->count();
 
         $recentRentals = RentalRecord::query()
             ->with(['client', 'equipment.specification', 'equipment.category', 'claimedBy'])
@@ -323,7 +339,9 @@ class DashboardController extends Controller
             'sort' => $sort,
             'dir' => $dir,
             'overdueRentals' => $overdueRentals,
+            'overdueTotalCount' => $overdueTotalCount,
             'pendingOrders' => $pendingOrders,
+            'pendingOrdersTotalCount' => $pendingOrdersTotalCount,
             'recentRentals' => $recentRentals,
             'recentOrders' => $recentOrders,
             'usageChartConfig' => $usageChartConfig,

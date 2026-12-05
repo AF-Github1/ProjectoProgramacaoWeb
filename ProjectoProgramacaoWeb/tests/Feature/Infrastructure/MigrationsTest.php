@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Infrastructure;
 
+use App\Models\Admin;
+use App\Models\AdminActionHistory;
 use App\Models\Equipment;
+use App\Models\EquipmentOrder;
 use App\Models\RentalRecord;
 use App\Models\StatusRecord;
 use Illuminate\Database\QueryException;
@@ -155,5 +158,48 @@ class MigrationsTest extends TestCase
 
         $this->assertTrue($blocked, 'Deleting a category referenced by soft-deleted equipment should be restricted.');
         $this->assertDatabaseHas('equipment', ['pin' => $unit->pin]);
+    }
+
+    public function test_equipment_order_prevents_duplicate_equipment_on_same_rental(): void
+    {
+        $unit = Equipment::factory()->create();
+        $rental = RentalRecord::factory()->create();
+        $rental->equipment()->attach($unit->pin);
+
+        $duplicateBlocked = false;
+        try {
+            DB::table('equipment_order')->insert([
+                'pin' => $unit->pin,
+                'id_record' => $rental->id_record,
+            ]);
+        } catch (QueryException) {
+            $duplicateBlocked = true;
+        }
+
+        $this->assertTrue($duplicateBlocked, 'Attaching the same equipment PIN twice to one rental should be blocked.');
+
+        // EquipmentOrder::equipment() resolves soft-deleted units as well
+        $orderRow = EquipmentOrder::where('id_record', $rental->id_record)->firstOrFail();
+        $unit->delete();
+        $this->assertNotNull($orderRow->fresh()->equipment);
+        $this->assertSame($unit->pin, $orderRow->fresh()->equipment->pin);
+    }
+
+    public function test_deleting_admin_preserves_audit_history_with_null_admin_id(): void
+    {
+        Schema::enableForeignKeyConstraints();
+
+        $admin = Admin::factory()->partial()->create();
+        $entry = AdminActionHistory::create([
+            'id_admin' => $admin->id_admin,
+            'description' => str_repeat('A', 600),
+            'action_date' => now(),
+        ]);
+
+        $admin->delete();
+
+        $entry->refresh();
+        $this->assertNull($entry->id_admin);
+        $this->assertSame(600, strlen($entry->description));
     }
 }

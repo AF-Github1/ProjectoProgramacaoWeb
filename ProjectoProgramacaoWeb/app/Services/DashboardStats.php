@@ -101,7 +101,7 @@ class DashboardStats
                 $overlapEnd = $end->lessThan($bucket['end']) ? $end : $bucket['end'];
 
                 if ($overlapStart->lessThanOrEqualTo($overlapEnd)) {
-                    $daysInMonth = (int) $overlapStart->diffInDays($overlapEnd) + 1;
+                    $daysInMonth = (int) round($overlapStart->diffInDays($overlapEnd)) + 1;
                     $equipmentDays[$index] += $daysInMonth * $unitCount;
                 }
             }
@@ -209,7 +209,7 @@ class DashboardStats
         $today = today()->startOfDay();
         $days = $first->isFuture()
             ? 1
-            : max(1, (int) $first->diffInDays($today) + 1);
+            : max(1, (int) round($first->diffInDays($today)) + 1);
 
         $weeks = max(1, (int) ceil($days / 7));
         $months = max(1.0, $days / 30.4375);
@@ -360,7 +360,13 @@ class DashboardStats
             ->whereNull('equipment.deleted_at')
             ->whereIn('rental_record.order_status', RentalStatus::blockingValues())
             ->whereDate('rental_record.rental_date', '<=', $todayDate)
-            ->whereDate('rental_record.max_return_date', '>=', $todayDate);
+            ->where(function ($q) use ($todayDate): void {
+                $q->whereDate('rental_record.max_return_date', '>=', $todayDate)
+                    ->orWhere(function ($overdue) use ($todayDate): void {
+                        $overdue->where('rental_record.order_status', RentalStatus::Active->value)
+                            ->whereDate('rental_record.max_return_date', '<', $todayDate);
+                    });
+            });
 
         if ($categoryId !== null) {
             $rentedPinsQuery->where('equipment.id_category', $categoryId);
@@ -451,7 +457,7 @@ class DashboardStats
                 continue;
             }
 
-            $days = (int) $overlapStart->diffInDays($overlapEnd) + 1;
+            $days = (int) round($overlapStart->diffInDays($overlapEnd)) + 1;
 
             foreach ($rental->equipment as $unit) {
                 $isDiscarded = $unit->trashed();

@@ -17,27 +17,32 @@
             </h1>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <div class="inline-flex border border-stone-300 bg-surface">
                 <a
                     href="{{ route('admin.equipment.index', array_filter(['q' => $q])) }}"
+                    @if (($show ?? 'active') === 'active') aria-current="page" @endif
                     class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider {{ ($show ?? 'active') === 'active' ? 'bg-secondary text-white' : 'text-ink hover:bg-stone-100' }}"
                 >
                     Ativos
                 </a>
                 <a
                     href="{{ route('admin.equipment.index', array_filter(['show' => 'discarded', 'q' => $q])) }}"
+                    @if (($show ?? 'active') === 'discarded') aria-current="page" @endif
                     class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider {{ ($show ?? 'active') === 'discarded' ? 'bg-secondary text-white' : 'text-ink hover:bg-stone-100' }}"
                 >
                     Descartados ({{ $discardedCount ?? 0 }})
                 </a>
             </div>
-            <form method="GET" action="{{ route('admin.equipment.index') }}" class="flex gap-2">
+            <form method="GET" action="{{ route('admin.equipment.index') }}" class="flex w-full flex-wrap gap-2 sm:w-auto">
                 @if (($show ?? 'active') === 'discarded')
                     <input type="hidden" name="show" value="discarded">
                 @endif
-                <input name="q" type="search" value="{{ $q }}" placeholder="PIN, modelo ou marca..." class="input w-56">
+                <input name="q" type="search" value="{{ $q }}" aria-label="Pesquisar equipamentos" placeholder="PIN, modelo ou marca..." class="input w-full sm:w-56">
                 <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
+                @if (filled($q))
+                    <a href="{{ route('admin.equipment.index', ($show ?? 'active') === 'discarded' ? ['show' => 'discarded'] : []) }}" class="btn btn-ghost btn-sm">Limpar</a>
+                @endif
             </form>
             @can('admin.manage-inventory')
                 <a href="{{ route('admin.equipment.create') }}" class="btn btn-primary btn-sm">+ Novo equipamento</a>
@@ -51,13 +56,13 @@
         <x-table>
             <x-slot:head>
                 <tr>
-                    <th class="px-4 py-3">PIN</th>
-                    <th class="px-4 py-3">Equipamento</th>
-                    <th class="px-4 py-3">Categoria</th>
-                    <th class="px-4 py-3">Armazém</th>
-                    <th class="px-4 py-3">Estado</th>
-                    <th class="px-4 py-3 text-right">Tarifa/dia</th>
-                    <th class="px-4 py-3 text-right">Ações</th>
+                    <th scope="col" class="px-4 py-3">PIN</th>
+                    <th scope="col" class="px-4 py-3">Equipamento</th>
+                    <th scope="col" class="px-4 py-3">Categoria</th>
+                    <th scope="col" class="px-4 py-3">Armazém</th>
+                    <th scope="col" class="px-4 py-3">Estado</th>
+                    <th scope="col" class="px-4 py-3 text-right">Tarifa/dia</th>
+                    <th scope="col" class="px-4 py-3 text-right">Ações</th>
                 </tr>
             </x-slot:head>
             @foreach ($equipment as $unit)
@@ -77,6 +82,9 @@
                                     <button type="button" data-modal-open="del-eq-{{ $unit->pin }}" class="btn btn-danger btn-sm">Descartar</button>
                                 @endcan
                             @else
+                                @can('admin.manage-inventory')
+                                    <button type="button" data-modal-open="restore-eq-{{ $unit->pin }}" class="btn btn-primary btn-sm">Restaurar</button>
+                                @endcan
                                 @can('admin.purge-equipment')
                                     <button type="button" data-modal-open="purge-eq-{{ $unit->pin }}" class="btn btn-danger btn-sm">Purgar</button>
                                 @endcan
@@ -101,6 +109,16 @@
                         :action="route('admin.equipment.destroy', $unit)"
                         method="DELETE"
                         confirm-label="Descartar"
+                    />
+                @else
+                    <x-modal-confirm
+                        id="restore-eq-{{ $unit->pin }}"
+                        title="Restaurar equipamento PIN #{{ $unit->pin }}"
+                        message="Pretende restaurar {{ $unit->name }}? A unidade voltará a ficar ativa e disponível para aluguer no catálogo."
+                        :action="route('admin.equipment.restore', $unit)"
+                        method="POST"
+                        confirm-label="Restaurar"
+                        confirm-variant="primary"
                     />
                 @endif
             @endforeach
