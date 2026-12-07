@@ -15,8 +15,10 @@ class CommandInvoker
     ) {}
 
     public function run(Command $command, ?Admin $actor = null): mixed
+    # Invoker para command pattern, executa todos os objectos de Command. Todos os comandos
+    # são passados a esta classe
     {
-        return DB::transaction(function () use ($command, $actor) {
+        return DB::transaction(function () use ($command, $actor) { # transaction significa que falha = rollback
             $result = $command->execute();
 
             if ($actor !== null && $command instanceof DescribesAdminAction) {

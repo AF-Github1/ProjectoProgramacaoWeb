@@ -14,6 +14,7 @@ class CreateRentalCommand implements Command
     ) {}
 
     public function execute(): RentalRecord
+    # Criação de objecto para aluguer
     {
         $rental = RentalRecord::create([
             'id_user' => $this->draft->client->id_user,

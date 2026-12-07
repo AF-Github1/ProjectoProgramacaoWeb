@@ -9,6 +9,7 @@ enum AdminPermission: string
     case ReadOnly = 'read_only';
 
     public function label(): string
+    # Devolução de permissões de determinado admnistrador
     {
         return match ($this) {
             self::Full => 'Acesso total',

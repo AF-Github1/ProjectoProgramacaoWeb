@@ -48,8 +48,9 @@ class RentalBuilder
         return new self($availability, $pricing);
     }
 
-    // Padrão Builder: cada método configura uma parte do aluguer e devolve $this
+    // builder pattern, cada método configura um componente do aluguer e devolve $this
     public function forClient(Client $client): self
+    # Adicionar cliente associado
     {
         $this->client = $client;
 
@@ -57,6 +58,7 @@ class RentalBuilder
     }
 
     public function addEquipment(Equipment $equipment): self
+    # adicionar equipamento associado
     {
         $this->equipment = $this->equipment->keyBy('pin')->put($equipment->pin, $equipment)->values();
 
@@ -64,6 +66,7 @@ class RentalBuilder
     }
 
     public function withEquipment(iterable $equipment): self
+    # percorre equipamento, devolve o equipamento com o pin específico
     {
         $items = $this->equipment->keyBy('pin');
 
@@ -77,6 +80,7 @@ class RentalBuilder
     }
 
     public function from(CarbonInterface|string $date): self
+    # Verificação por datas, a partir de X data
     {
         $this->from = $date instanceof CarbonInterface ? $date->copy() : Carbon::parse($date);
 
@@ -84,6 +88,7 @@ class RentalBuilder
     }
 
     public function until(CarbonInterface|string $date): self
+    # Verificação por datas, até Y data
     {
         $this->until = $date instanceof CarbonInterface ? $date->copy() : Carbon::parse($date);
 
@@ -91,6 +96,7 @@ class RentalBuilder
     }
 
     public function deliverTo(?Location $location): self
+    # Destino entrega
     {
         $this->destination = $location;
 
@@ -98,6 +104,7 @@ class RentalBuilder
     }
 
     public function withDescription(?string $description): self
+    # Descrição equipamento
     {
         $this->description = $description;
 
@@ -105,6 +112,7 @@ class RentalBuilder
     }
 
     public function build(): RentalDraft
+    # validação e mensagens de erro caso pedido não corretamente preenchido
     {
         if ($this->client === null) {
             throw new InvalidArgumentException('O cliente é obrigatório para criar um aluguer.');
@@ -153,7 +161,7 @@ class RentalBuilder
 
         $quote = $this->pricing->quote($this->equipment, $from, $until, $this->destination);
 
-        return new RentalDraft(
+        return new RentalDraft( # devolução de objecto criado
             client: $this->client,
             equipment: $this->equipment,
             from: $from,

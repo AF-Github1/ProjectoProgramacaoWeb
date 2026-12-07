@@ -13,6 +13,7 @@ class CancelRentalCommand implements Command, DescribesAdminAction
     ) {}
 
     public function execute(): RentalRecord
+    # Cancelamento de aluguer
     {
         $this->rental->state()->cancel();
 

@@ -11,6 +11,7 @@ enum RentalStatus: string
     case Cancelled = 'cancelled';
 
     public function label(): string
+    # Devolução de estado de aluguer
     {
         return match ($this) {
             self::PendingPayment => 'Pagamento pendente',

@@ -19,6 +19,7 @@ class EquipmentSearchBuilder
     private bool $joinedSpecification = false;
 
     public function __construct(?AvailabilityService $availability = null)
+    # Devolução disponibilidade equipamento
     {
         $this->availability = $availability ?? app(AvailabilityService::class);
         $this->query = Equipment::query()
@@ -27,11 +28,13 @@ class EquipmentSearchBuilder
     }
 
     public static function new(?AvailabilityService $availability = null): self
+    # atribuir nova disponibilidade
     {
         return new self($availability);
     }
 
     public function search(?string $term): self
+    # procurar por termo nos atributos do equipamento
     {
         $term = $term !== null ? trim($term) : '';
 
@@ -60,6 +63,7 @@ class EquipmentSearchBuilder
     }
 
     public function inCategory(?int $categoryId): self
+    # devolução de categoria de equipamento, se existir
     {
         if ($categoryId === null) {
             return $this;
@@ -71,6 +75,7 @@ class EquipmentSearchBuilder
     }
 
     public function atLocation(?int $locationId): self
+    # devolução de localização de equipamento, se existir
     {
         if ($locationId === null) {
             return $this;
@@ -82,6 +87,8 @@ class EquipmentSearchBuilder
     }
 
     public function availableBetween(
+    # Uso de library CarbonInterface de forma a lidar com os valores date time, de forma a 
+    # verificar instâncias para determinados intervalos de tempo
         CarbonInterface|string|null $from,
         CarbonInterface|string|null $until,
     ): self {
@@ -102,6 +109,7 @@ class EquipmentSearchBuilder
     }
 
     public function sortBy(?string $sort): self
+    # Sorting por preço, código, tempo, 
     {
         if ($sort === null || $sort === '') {
             return $this;
@@ -126,16 +134,19 @@ class EquipmentSearchBuilder
     }
 
     public function paginate(int $perPage = 12): LengthAwarePaginator
+    # paginação
     {
         return $this->query->paginate($perPage);
     }
 
     public function get(): Collection
+    # Executar query, devolver equipamento associado
     {
         return $this->query->get();
     }
 
     public function toQuery(): Builder
+    # pedido ao builder
     {
         return $this->query;
     }
