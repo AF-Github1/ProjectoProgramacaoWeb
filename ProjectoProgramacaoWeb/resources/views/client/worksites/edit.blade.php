@@ -42,7 +42,7 @@
                         id="worksite-address"
                         name="address"
                         type="text"
-                        value="{{ old('address', $worksite->address) }}"
+                        value="{{ old('address', $streetAddress ?? $worksite->address) }}"
                         placeholder="Rua, número ou zona"
                         required
                         class="input mt-1.5 @error('address') input-error @enderror"

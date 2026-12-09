@@ -11,6 +11,7 @@ use App\Models\Technician;
 use App\Support\Geo;
 
 class RequestSupportCommand implements Command
+# Lida com os pedidos de assistência técnica
 {
     private int $technicians;
 
@@ -36,7 +37,8 @@ class RequestSupportCommand implements Command
 
         $available = Technician::available()->with('baseLocation')->get();
 
-        if ($destination !== null) {
+        # Validação de destino
+        if ($destination !== null) { 
             $destLat = (float) $destination->latitude;
             $destLng = (float) $destination->longitude;
 

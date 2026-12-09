@@ -307,12 +307,18 @@ class DashboardStats
 
         foreach ($query->get() as $rental) {
             $unitCount = max(1, $rental->equipment->count());
-            $linePrice = round((float) ($rental->price ?? 0.0) / $unitCount, 2);
+            $totalPrice = (float) ($rental->price ?? 0.0);
+            $dailySum = (float) $rental->equipment->sum(fn (Equipment $u): float => (float) ($u->specification?->time_price ?? 0.0));
             $destinationLabel = $rental->destination
                 ? ($rental->destination->name ?? $rental->destination->address)
                 : 'Armazém';
 
             foreach ($rental->equipment as $unit) {
+                $unitDaily = (float) ($unit->specification?->time_price ?? 0.0);
+                $linePrice = $dailySum > 0.0
+                    ? round($totalPrice * ($unitDaily / $dailySum), 2)
+                    : round($totalPrice / $unitCount, 2);
+
                 $rows->push([
                     'equipment' => $unit,
                     'rental' => $rental,
@@ -495,6 +501,7 @@ class DashboardStats
         string $sort = 'name',
         string $direction = 'asc',
         int $perPage = 10,
+        ?array $queryParams = null,
     ): LengthAwarePaginator {
         $term = $search !== null ? trim($search) : '';
 
@@ -550,13 +557,17 @@ class DashboardStats
         $page = Paginator::resolveCurrentPage();
         $sliced = $sorted->forPage($page, $perPage)->values();
 
-        return (new LengthAwarePaginator(
+        $paginator = new LengthAwarePaginator(
             $sliced,
             $sorted->count(),
             $perPage,
             $page,
             ['path' => Paginator::resolveCurrentPath()]
-        ))->withQueryString();
+        );
+
+        return $queryParams !== null
+            ? $paginator->appends($queryParams)
+            : $paginator->withQueryString();
     }
 
     private function paidRentals(

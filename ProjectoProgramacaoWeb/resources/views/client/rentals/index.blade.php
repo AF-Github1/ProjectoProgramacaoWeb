@@ -108,7 +108,12 @@
                             {{ $rental->destination ? ($rental->destination->name ?? $rental->destination->address) : 'Levantamento no armazém' }}
                         </td>
                         <td class="whitespace-nowrap px-4 py-3.5">
-                            <x-badge :status="$rental->order_status" />
+                            <div class="flex flex-wrap items-center gap-1">
+                                <x-badge :status="$rental->order_status" />
+                                @if ($rental->isOverdue())
+                                    <x-badge status="overdue" label="Em atraso" />
+                                @endif
+                            </div>
                         </td>
                         <td class="whitespace-nowrap px-4 py-3.5 text-right font-semibold text-ink">
                             @if ($rental->price !== null)
@@ -145,7 +150,12 @@
                                 {{ $rental->rental_date?->format('d/m/Y') }} → {{ $rental->max_return_date?->format('d/m/Y') }}
                             </p>
                         </div>
-                        <x-badge :status="$rental->order_status" />
+                        <div class="flex flex-col items-end gap-1">
+                            <x-badge :status="$rental->order_status" />
+                            @if ($rental->isOverdue())
+                                <x-badge status="overdue" label="Em atraso" />
+                            @endif
+                        </div>
                     </div>
 
                     <ul class="mt-3 space-y-1 border-t border-stone-200 pt-3 text-sm font-medium text-ink">

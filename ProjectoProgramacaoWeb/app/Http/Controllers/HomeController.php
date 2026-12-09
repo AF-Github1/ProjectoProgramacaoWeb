@@ -16,10 +16,24 @@ class HomeController extends Controller
             ->orderBy('name')
             ->get();
 
+        $today = today();
+        $unavailablePins = $availability->unavailablePins($today, $today)->all();
+
         $featuredEquipment = Equipment::with(['specification', 'category', 'location'])
+            ->when($unavailablePins !== [], fn ($q) => $q->whereNotIn('pin', $unavailablePins))
             ->orderBy('pin')
             ->take(8)
             ->get();
+
+        if ($featuredEquipment->count() < 8) {
+            $existingPins = $featuredEquipment->pluck('pin')->all();
+            $fallback = Equipment::with(['specification', 'category', 'location'])
+                ->when($existingPins !== [], fn ($q) => $q->whereNotIn('pin', $existingPins))
+                ->orderBy('pin')
+                ->take(8 - $featuredEquipment->count())
+                ->get();
+            $featuredEquipment = $featuredEquipment->concat($fallback);
+        }
 
         $equipmentStatuses = [];
         foreach ($featuredEquipment as $unit) {

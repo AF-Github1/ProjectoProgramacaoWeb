@@ -15,6 +15,7 @@ class PayRentalCommand implements Command
     private AvailabilityService $availability;
 
     public function __construct(
+        # construir instância com os dados relevantes antes de passar aos restantes serviços
         private RentalRecord $rental,
         private PaymentData $paymentData,
         ?AvailabilityService $availability = null,
@@ -24,7 +25,7 @@ class PayRentalCommand implements Command
 
     public function execute(): Payment
     {
-        // Lock the rental row inside the surrounding transaction to prevent concurrent double-payments.
+        // lock para evitar multiplos pagamentos
         $lockedRental = RentalRecord::query()
             ->whereKey($this->rental->getKey())
             ->lockForUpdate()
@@ -34,13 +35,13 @@ class PayRentalCommand implements Command
 
         $state = $this->rental->state();
         if (! $state->can('pay')) {
-            $state->pay(); // throws InvalidRentalTransition
+            $state->pay();
         }
 
         $this->rental->load('equipment');
         $pins = $this->rental->equipment->pluck('pin')->map(fn ($p): int => (int) $p)->sort()->values()->all();
 
-        // Acquire ordered row locks on involved equipment to prevent concurrent double-booking.
+        // lock para evitar multiplos alugueres
         if ($pins !== []) {
             Equipment::withTrashed()
                 ->whereIn('pin', $pins)
@@ -64,7 +65,7 @@ class PayRentalCommand implements Command
         if ($unavailablePins !== []) {
             throw new EquipmentUnavailable($unavailablePins);
         }
-
+        # criação de instância de pagamento
         $payment = Payment::create([
             'id_record' => $this->rental->id_record,
             'id_order' => null,
@@ -76,6 +77,10 @@ class PayRentalCommand implements Command
         ]);
 
         $state->pay();
+
+        if ($this->rental->rental_date !== null && $this->rental->rental_date->copy()->startOfDay()->lte(today())) {
+            $this->rental->state()->deliver();
+        }
 
         return $payment;
     }

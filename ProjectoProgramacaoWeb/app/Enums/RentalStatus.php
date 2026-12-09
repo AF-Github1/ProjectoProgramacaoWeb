@@ -3,6 +3,7 @@
 namespace App\Enums;
 
 enum RentalStatus: string
+# enum para o estado do registo de aluguer, que define a situação actual do aluguer
 {
     case PendingPayment = 'pending_payment';
     case Reserved = 'reserved';

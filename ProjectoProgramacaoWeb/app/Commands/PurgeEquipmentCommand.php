@@ -9,6 +9,7 @@ use App\Exceptions\InvalidRentalTransition;
 use App\Models\Equipment;
 
 class PurgeEquipmentCommand implements Command, DescribesAdminAction
+# Remoção completa de um determinado equipamento 
 {
     private int $pin;
 
@@ -34,7 +35,7 @@ class PurgeEquipmentCommand implements Command, DescribesAdminAction
 
         if ($hasNonTerminal) {
             throw new InvalidRentalTransition(
-                "Não é possível purgar o equipamento PIN #{$this->pin} porque possui alugueres ativos, reservados ou pendentes."
+                "Não é possível eliminar o equipamento PIN #{$this->pin} porque possui alugueres ativos, reservados ou pendentes."
             );
         }
 
@@ -47,6 +48,6 @@ class PurgeEquipmentCommand implements Command, DescribesAdminAction
 
     public function adminDescription(): string
     {
-        return "Purgou permanentemente o equipamento PIN {$this->pin} (removidos {$this->detachedRentals} vínculos de aluguer e {$this->deletedStatusRecords} registos de estado).";
+        return "Eliminou permanentemente o equipamento PIN {$this->pin} (removidos {$this->detachedRentals} vínculos de aluguer e {$this->deletedStatusRecords} registos de estado).";
     }
 }

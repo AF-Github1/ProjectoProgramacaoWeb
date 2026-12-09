@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Equipment;
 use App\Models\Location;
 use App\Services\AvailabilityService;
+use App\Services\CartService;
 use App\Services\PricingCalculator;
 use Carbon\Carbon;
 use Illuminate\View\View;
@@ -98,6 +99,7 @@ class CatalogController extends Controller
             'quote' => $quote,
             'rentalHistory' => $rentalHistory,
             'statusHistory' => $statusHistory,
+            'inCart' => $isClient ? app(CartService::class)->has((int) $equipment->pin) : false,
         ]);
     }
 

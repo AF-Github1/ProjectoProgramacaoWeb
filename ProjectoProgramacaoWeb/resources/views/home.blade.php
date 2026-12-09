@@ -38,29 +38,44 @@
                             id="hero-q"
                             name="q"
                             type="text"
+                            value="{{ old('q') }}"
                             placeholder="Ex.: Escavadora, Komatsu, Gerador..."
-                            class="input mt-1.5"
+                            @error('q') aria-invalid="true" aria-describedby="hero-q-error" @enderror
+                            class="input mt-1.5 @error('q') input-error @enderror"
                         >
+                        @error('q')<p id="hero-q-error" class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
                         <label for="hero-category" class="form-label">Categoria</label>
-                        <select id="hero-category" name="category" class="input mt-1.5">
+                        <select
+                            id="hero-category"
+                            name="category"
+                            @error('category') aria-invalid="true" aria-describedby="hero-category-error" @enderror
+                            class="input mt-1.5 @error('category') input-error @enderror"
+                        >
                             <option value="">Todas as categorias</option>
                             @foreach ($categories as $category)
-                                <option value="{{ $category->id_category }}">{{ $category->name }}</option>
+                                <option value="{{ $category->id_category }}" @selected((string) old('category') === (string) $category->id_category)>{{ $category->name }}</option>
                             @endforeach
                         </select>
+                        @error('category')<p id="hero-category-error" class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
                         <label for="hero-location" class="form-label">Armazém</label>
-                        <select id="hero-location" name="location" class="input mt-1.5">
+                        <select
+                            id="hero-location"
+                            name="location"
+                            @error('location') aria-invalid="true" aria-describedby="hero-location-error" @enderror
+                            class="input mt-1.5 @error('location') input-error @enderror"
+                        >
                             <option value="">Todos os armazéns</option>
                             @foreach ($warehouses as $warehouse)
-                                <option value="{{ $warehouse->id_location }}">{{ $warehouse->name ?? $warehouse->address }}</option>
+                                <option value="{{ $warehouse->id_location }}" @selected((string) old('location') === (string) $warehouse->id_location)>{{ $warehouse->name ?? $warehouse->address }}</option>
                             @endforeach
                         </select>
+                        @error('location')<p id="hero-location-error" class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
@@ -70,8 +85,12 @@
                             name="from"
                             type="date"
                             min="{{ now()->toDateString() }}"
-                            class="input mt-1.5"
+                            value="{{ old('from') }}"
+                            data-min-target="#hero-until"
+                            @error('from') aria-invalid="true" aria-describedby="hero-from-error" @enderror
+                            class="input mt-1.5 @error('from') input-error @enderror"
                         >
+                        @error('from')<p id="hero-from-error" class="form-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
@@ -80,9 +99,12 @@
                             id="hero-until"
                             name="until"
                             type="date"
-                            min="{{ now()->toDateString() }}"
-                            class="input mt-1.5"
+                            min="{{ old('from') ?: now()->toDateString() }}"
+                            value="{{ old('until') }}"
+                            @error('until') aria-invalid="true" aria-describedby="hero-until-error" @enderror
+                            class="input mt-1.5 @error('until') input-error @enderror"
                         >
+                        @error('until')<p id="hero-until-error" class="form-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
@@ -90,7 +112,7 @@
                     <p class="text-xs text-ink-muted">
                         Descontos automáticos: <strong class="text-ink">10%</strong> a partir de 7 dias · <strong class="text-ink">25%</strong> a partir de 28 dias.
                     </p>
-                    <button type="submit" class="btn btn-primary btn-lg">
+                    <button type="submit" class="btn btn-primary btn-lg shrink-0 whitespace-nowrap">
                         Pesquisar disponibilidade
                     </button>
                 </div>

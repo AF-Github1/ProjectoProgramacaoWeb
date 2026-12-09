@@ -89,20 +89,11 @@
                                     <p class="text-xs text-ink-muted">
                                         {{ $equipment->location->address }}
                                         @if ($equipment->location->postal_code)
-                                            · {{ $equipment->location->postal_code }}
+                                            · <span class="whitespace-nowrap">{{ $equipment->location->postal_code }}</span>
                                         @endif
                                     </p>
                                 @endif
                             </div>
-
-                            @if ($canManageInventory)
-                                <a
-                                    href="{{ route('admin.equipment.edit', $equipment) }}"
-                                    class="btn btn-secondary btn-sm"
-                                >
-                                    Editar
-                                </a>
-                            @endif
                         </div>
                     </div>
                 </div>
@@ -139,11 +130,11 @@
                     </div>
                     <div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3">
                         <dt class="font-semibold text-ink-muted">Dimensões</dt>
-                        <dd class="text-ink sm:col-span-2">{{ $spec?->dimension ?? '—' }}</dd>
+                        <dd class="text-ink sm:col-span-2">{{ $spec?->dimension ? str_replace('.', ',', $spec->dimension) : '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3">
                         <dt class="font-semibold text-ink-muted">Tipo de consumo</dt>
-                        <dd class="text-ink sm:col-span-2">{{ $spec?->consumption_type ?? '—' }}</dd>
+                        <dd class="text-ink sm:col-span-2">{{ $spec?->consumption_type ? mb_strtoupper(mb_substr($spec->consumption_type, 0, 1)) . mb_substr($spec->consumption_type, 1) : '—' }}</dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3">
                         <dt class="font-semibold text-ink-muted">Data de aquisição</dt>
@@ -217,7 +208,7 @@
 
                     <div class="flex items-baseline justify-between border-b border-stone-200 pb-3">
                         <div>
-                            <span class="text-sm font-medium text-ink-muted">Semanal</span>
+                            <span class="text-sm font-medium text-ink-muted">Semanal (7 dias)</span>
                             <span class="ml-1 text-xs font-semibold text-brand-700">(-10%)</span>
                         </div>
                         <span class="font-display text-lg font-bold text-ink">
@@ -227,7 +218,7 @@
 
                     <div class="flex items-baseline justify-between">
                         <div>
-                            <span class="text-sm font-medium text-ink-muted">Mensal</span>
+                            <span class="text-sm font-medium text-ink-muted">Mensal (28 dias)</span>
                             <span class="ml-1 text-xs font-semibold text-brand-700">(-25%)</span>
                         </div>
                         <span class="font-display text-lg font-bold text-ink">
@@ -293,7 +284,7 @@
                     </form>
 
                     {{-- Availability check feedback & estimate --}}
-                    @if ($checkedAvailability !== null)
+                    @if ($checkedAvailability !== null && ! $errors->hasAny(['from', 'until']))
                         <div class="mt-5 border-t border-stone-200 pt-4">
                             @if ($checkedAvailability && $quote)
                                 <x-alert type="success" :dismissible="false">
@@ -339,22 +330,33 @@
                     {{-- Primary CTA: Login for Guest, Add to Cart for Client --}}
                     <div class="mt-5 border-t border-stone-200 pt-4">
                         @if ($currentClient)
-                            <form
-                                action="{{ route('cart.add', $equipment) }}"
-                                method="POST"
-                            >
-                                @csrf
-                                <input type="hidden" id="cart-add-from" name="from" value="{{ old('from', $from) }}">
-                                <input type="hidden" id="cart-add-until" name="until" value="{{ old('until', $until) }}">
-
-                                <button
-                                    type="submit"
-                                    @disabled($checkedAvailability === false)
-                                    class="btn btn-primary btn-lg w-full"
+                            @if ($inCart ?? false)
+                                <div class="space-y-2">
+                                    <p class="text-center text-xs font-semibold text-status-returned">
+                                        Este equipamento já se encontra no seu carrinho.
+                                    </p>
+                                    <a href="{{ route('cart.index') }}" class="btn btn-secondary btn-lg w-full">
+                                        Ver carrinho
+                                    </a>
+                                </div>
+                            @else
+                                <form
+                                    action="{{ route('cart.add', $equipment) }}"
+                                    method="POST"
                                 >
-                                    Adicionar ao carrinho
-                                </button>
-                            </form>
+                                    @csrf
+                                    <input type="hidden" id="cart-add-from" name="from" value="{{ old('from', $from) }}">
+                                    <input type="hidden" id="cart-add-until" name="until" value="{{ old('until', $until) }}">
+
+                                    <button
+                                        type="submit"
+                                        @disabled($checkedAvailability === false)
+                                        class="btn btn-primary btn-lg w-full"
+                                    >
+                                        Adicionar ao carrinho
+                                    </button>
+                                </form>
+                            @endif
                         @else
                             <a href="{{ route('login') }}" class="btn btn-primary btn-lg w-full">
                                 Entrar para alugar

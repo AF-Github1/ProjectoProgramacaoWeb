@@ -29,6 +29,9 @@ abstract class RentalState
         return in_array($action, $this->allowedActions(), true);
     }
 
+    # Funções para devolver erro, caso seja feita operação não permitida sobre
+    # equipamento já alugado (não se pode pagar, receber, devolver,extender ou cancelar um aluguer que não é do utilizador)
+
     public function pay(): void
     {
         throw new InvalidRentalTransition("Não é possível pagar um aluguer no estado \"{$this->label()}\".");

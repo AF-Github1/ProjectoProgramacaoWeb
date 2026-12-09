@@ -37,6 +37,7 @@ class EquipmentSeeder extends Seeder
                     'id_category' => $category->id_category,
                     'id_location' => $warehouse->id_location,
                     'acquired_date' => $today->copy()->subMonths(random_int(14, 70))->toDateString(),
+                    'description' => null,
                 ]);
             }
         }

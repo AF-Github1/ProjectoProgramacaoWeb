@@ -9,57 +9,58 @@
 @endphp
 
 <header class="border-b border-stone-200 bg-surface">
-    <div class="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+    <div class="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4 md:flex-nowrap lg:px-8">
         {{-- Brand mark: sharp black square placeholder + company name --}}
-        <a href="{{ route('home') }}" class="flex items-center gap-3">
-            <span class="relative flex h-10 w-10 shrink-0 items-center justify-center bg-secondary" aria-hidden="true">
+        <a href="{{ route('home') }}" class="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3">
+            <span class="relative flex h-9 w-9 shrink-0 items-center justify-center bg-secondary sm:h-10 sm:w-10" aria-hidden="true">
                 <span class="h-3 w-3 bg-brand-500"></span>
             </span>
             <span class="flex flex-col leading-tight">
-                <span class="font-display text-base font-bold tracking-tight text-ink sm:text-lg">
+                <span class="font-display text-sm font-bold tracking-tight text-ink sm:text-base lg:text-lg">
                     Alugueres Construção Civil Lda.
                 </span>
-                <span class="text-[11px] font-medium uppercase tracking-widest text-ink-muted">
+                <span class="text-[10px] font-medium uppercase tracking-widest text-ink-muted sm:text-[11px]">
                     Equipamento &amp; Maquinaria · Açores
                 </span>
             </span>
         </a>
 
         {{-- Main Search Input --}}
-        <form action="{{ $catalogUrl }}" method="GET" class="order-3 flex w-full md:order-2 md:max-w-lg lg:max-w-xl">
+        <form action="{{ $catalogUrl }}" method="GET" class="order-3 flex w-full min-w-0 md:order-2 md:max-w-md md:flex-1 xl:max-w-xl">
             <label for="header-search" class="sr-only">Pesquisar equipamento</label>
             <input
                 id="header-search"
                 name="q"
                 type="search"
-                value="{{ request('q') }}"
-                placeholder="Pesquisar por modelo, marca, categoria ou PIN..."
-                class="input border-r-0"
+                value="{{ request()->routeIs('catalog.*') ? request('q') : '' }}"
+                placeholder="Pesquisar modelo, marca ou PIN..."
+                class="input min-w-0 border-r-0"
             >
-            <button type="submit" class="btn btn-primary shrink-0 px-4">
+            <button type="submit" class="btn btn-primary shrink-0 px-3 sm:px-4">
                 Pesquisar
             </button>
         </form>
 
         {{-- Right actions: Admin Panel CTA (admins) / Cart (clients only) + Account Dropdown + Mobile Menu Toggle --}}
-        <div class="order-2 ml-auto flex items-center gap-3 md:order-3 md:ml-0">
+        <div class="order-2 ml-auto flex max-w-full min-w-0 shrink-0 items-center gap-2 sm:gap-3 md:order-3 md:ml-0">
             @if ($currentAdmin)
                 <a
                     href="{{ route('admin.dashboard') }}"
-                    class="btn btn-primary border-2 border-secondary text-xs font-bold uppercase tracking-wide shadow-sm sm:text-sm"
+                    class="btn btn-primary shrink-0 border-2 border-secondary px-2.5 py-1.5 text-xs font-bold uppercase tracking-wide shadow-sm sm:px-3.5 sm:py-2 xl:text-sm"
                 >
                     <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                         <path stroke-linecap="square" d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z" />
                     </svg>
-                    <span>Painel de administração</span>
+                    <span class="hidden sm:inline">Painel de administração</span>
+                    <span class="sm:hidden">Admin</span>
                 </a>
             @elseif ($currentClient)
                 <a
                     href="{{ $cartUrl }}"
-                    class="relative inline-flex items-center gap-2 border border-stone-300 bg-surface px-3 py-2 text-sm font-semibold text-ink hover:border-brand-500"
+                    class="relative inline-flex shrink-0 items-center gap-1.5 border border-stone-300 bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink hover:border-brand-500 sm:gap-2 sm:px-3 sm:py-2"
                     aria-label="Carrinho de aluguer"
                 >
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="square" stroke-linejoin="miter" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9h14M10 21a1 1 0 11-2 0 1 1 0 012 0zm10 0a1 1 0 11-2 0 1 1 0 012 0z" />
                     </svg>
                     <span class="hidden sm:inline">Carrinho</span>
@@ -70,16 +71,16 @@
             @endif
 
             @if ($currentClient || $currentAdmin)
-                <div class="relative" data-dropdown>
+                <div class="relative min-w-0" data-dropdown>
                     <button
                         type="button"
                         data-dropdown-toggle
                         aria-expanded="false"
                         aria-haspopup="true"
                         aria-controls="header-account-menu"
-                        class="btn btn-secondary text-xs sm:text-sm"
+                        class="btn btn-secondary px-2.5 py-1.5 text-xs sm:px-3.5 sm:py-2 sm:text-sm"
                     >
-                        <span class="max-w-32 truncate">{{ ($currentAdmin ?? $currentClient)->name }}</span>
+                        <span class="max-w-24 truncate sm:max-w-36 xl:max-w-48">{{ ($currentAdmin ?? $currentClient)->name }}</span>
                         <span aria-hidden="true">▾</span>
                     </button>
 
@@ -129,7 +130,7 @@
                 aria-expanded="false"
                 aria-controls="mobile-category-menu"
                 aria-label="Abrir menu de categorias"
-                class="inline-flex items-center justify-center border border-stone-300 p-2 text-ink hover:border-brand-500 lg:hidden"
+                class="inline-flex shrink-0 items-center justify-center border border-stone-300 p-2 text-ink hover:border-brand-500 lg:hidden"
             >
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="square" d="M4 6h16M4 12h16M4 18h16" />

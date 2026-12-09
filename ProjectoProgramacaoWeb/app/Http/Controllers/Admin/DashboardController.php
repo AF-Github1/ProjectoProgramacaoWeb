@@ -59,7 +59,13 @@ class DashboardController extends Controller
         $search = $request->query('q');
         $sort = $request->query('sort', 'name');
         $dir = $request->query('dir', 'asc');
-        $clients = $stats->clientSummaries($search, $sort, $dir, 10);
+        $clientQueryParams = array_filter([
+            'tab' => 'clients',
+            'q' => $search,
+            'sort' => $sort !== 'name' ? $sort : null,
+            'dir' => $dir !== 'asc' ? $dir : null,
+        ], fn ($v): bool => $v !== null && $v !== '');
+        $clients = $stats->clientSummaries($search, $sort, $dir, 10, $clientQueryParams);
 
         $overdueQuery = RentalRecord::query()
             ->where('order_status', RentalStatus::Active->value)

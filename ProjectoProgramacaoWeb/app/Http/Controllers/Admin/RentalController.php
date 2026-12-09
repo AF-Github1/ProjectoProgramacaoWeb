@@ -127,10 +127,16 @@ class RentalController extends Controller
                 ->with('error', 'Este aluguer em atraso está a ser tratado por outro administrador.');
         }
 
+        $today = today()->toDateString();
+        $minReturnDate = $rental->rental_date->copy()->startOfDay()->gt(today())
+            ? $today
+            : $rental->rental_date->toDateString();
+
         $validated = $request->validate([
-            'return_date' => ['nullable', 'date', 'after_or_equal:'.$rental->rental_date->toDateString()],
+            'return_date' => ['nullable', 'date', 'after_or_equal:'.$minReturnDate, 'before_or_equal:'.$today],
         ], [
             'return_date.after_or_equal' => 'A data de devolução não pode ser anterior à data de início do aluguer.',
+            'return_date.before_or_equal' => 'A data de devolução não pode ser posterior a hoje.',
         ]);
 
         $date = ! empty($validated['return_date']) ? (string) $validated['return_date'] : today();

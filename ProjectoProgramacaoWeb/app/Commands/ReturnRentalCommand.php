@@ -8,6 +8,7 @@ use App\Models\RentalRecord;
 use Carbon\CarbonInterface;
 
 class ReturnRentalCommand implements Command, DescribesAdminAction
+# Devolução de um determinado aluguer
 {
     private CarbonInterface $date;
 
@@ -22,7 +23,7 @@ class ReturnRentalCommand implements Command, DescribesAdminAction
     {
         $this->rental->state()->return($this->date);
 
-        // Clear any active overdue-ticket claim atomically inside the command transaction.
+        # Retirar qualquer ticket associado de entregas em atraso
         if ($this->rental->claimed_by_admin_id !== null || $this->rental->claimed_at !== null) {
             $this->rental->forceFill([
                 'claimed_by_admin_id' => null,

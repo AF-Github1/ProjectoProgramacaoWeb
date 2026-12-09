@@ -23,6 +23,7 @@ class ReservedState extends RentalState
     }
 
     public function deliver(): void
+    # Atribuição de estado ativo a aluguer
     {
         $this->rental->order_status = RentalStatus::Active;
         $this->rental->save();

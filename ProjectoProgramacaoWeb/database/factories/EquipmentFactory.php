@@ -19,13 +19,20 @@ class EquipmentFactory extends Factory
     {
         $faker = fake('pt_PT');
 
+        $notes = [
+            'Unidade revista e pronta para operação em obra.',
+            'Inspeção periódica atualizada conforme normas de segurança.',
+            'Equipamento verificado em armazém antes de expedição.',
+            'Manutenção preventiva em dia com documentação técnica.',
+        ];
+
         return [
             'pin' => $faker->unique()->numberBetween(10000000, 99999999),
             'cat_code' => Specification::factory(),
             'id_location' => Location::factory()->warehouse(),
             'id_category' => Category::factory(),
             'acquired_date' => $faker->dateTimeBetween('-6 years', '-1 month')->format('Y-m-d'),
-            'description' => $faker->optional(0.7)->sentence(),
+            'description' => $faker->optional(0.4)->randomElement($notes),
         ];
     }
 }

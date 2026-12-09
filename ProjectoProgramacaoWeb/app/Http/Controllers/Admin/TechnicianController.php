@@ -38,8 +38,11 @@ class TechnicianController extends Controller
 
     public function create(): View
     {
+        $municipalitiesConfig = config('rentals.municipalities', []);
+
         return view('admin.inventory.technicians.create', [
-            'municipalities' => array_keys(config('rentals.municipalities', [])),
+            'municipalities' => array_keys($municipalitiesConfig),
+            'municipalityCoords' => $municipalitiesConfig,
         ]);
     }
 
@@ -94,10 +97,12 @@ class TechnicianController extends Controller
     public function edit(Technician $technician): View
     {
         $technician->load('baseLocation');
+        $municipalitiesConfig = config('rentals.municipalities', []);
 
         return view('admin.inventory.technicians.edit', [
             'technician' => $technician,
-            'municipalities' => array_keys(config('rentals.municipalities', [])),
+            'municipalities' => array_keys($municipalitiesConfig),
+            'municipalityCoords' => $municipalitiesConfig,
         ]);
     }
 

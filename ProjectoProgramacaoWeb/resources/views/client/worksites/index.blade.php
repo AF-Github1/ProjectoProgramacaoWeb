@@ -70,7 +70,12 @@
 
                         <button
                             type="button"
-                            data-modal-open="delete-worksite-modal-{{ $worksite->id_location }}"
+                            @if ($inUseCount > 0)
+                                disabled
+                                title="Não é possível eliminar uma obra com alugueres em curso"
+                            @else
+                                data-modal-open="delete-worksite-modal-{{ $worksite->id_location }}"
+                            @endif
                             class="btn btn-ghost btn-sm"
                         >
                             Eliminar
@@ -81,7 +86,7 @@
                 <x-modal-confirm
                     :id="'delete-worksite-modal-' . $worksite->id_location"
                     title="Eliminar obra"
-                    :message="'Tem a certeza que pretende eliminar a obra &quot;' . $worksite->name . '&quot;? Esta ação não pode ser revertida.'"
+                    :message="'Tem a certeza que pretende eliminar a obra “' . $worksite->name . '”? Esta ação não pode ser revertida.'"
                     :action="route('client.worksites.destroy', $worksite)"
                     method="DELETE"
                     confirm-label="Eliminar obra"

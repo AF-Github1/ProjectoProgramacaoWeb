@@ -6,7 +6,7 @@
 <div class="border-b border-secondary-soft bg-secondary text-xs text-stone-300">
     <div class="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
         <div class="flex items-center gap-4">
-            <span class="font-medium text-white">Apoio: +351 296 000 000</span>
+            <a href="tel:+351296000000" class="font-medium text-white hover:text-brand-400">Apoio: +351 296 000 000</a>
             <span class="hidden text-stone-600 sm:inline">|</span>
             <a href="#locais" class="hidden hover:text-brand-400 sm:inline">Locais</a>
             <span class="hidden text-stone-600 sm:inline">|</span>

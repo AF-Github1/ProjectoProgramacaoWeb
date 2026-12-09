@@ -12,10 +12,11 @@
 
     <div class="mx-auto max-w-3xl">
         <div class="card border-t-4 border-t-status-returned p-6 sm:p-8">
+            @php $isActiveNow = $rental->order_status === \App\Enums\RentalStatus::Active; @endphp
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-status-returned">
-                        Reserva confirmada
+                        {{ $isActiveNow ? 'Aluguer ativo' : 'Reserva confirmada' }}
                     </p>
                     <h1 class="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">
                         Pagamento simulado concluído!
@@ -25,7 +26,11 @@
             </div>
 
             <p class="mt-3 text-sm text-ink-muted">
-                O seu aluguer <strong class="font-mono text-ink">#{{ $rental->id_record }}</strong> encontra-se confirmado e os equipamentos estão reservados exclusivamente para o período escolhido.
+                @if ($isActiveNow)
+                    O seu aluguer <strong class="font-mono text-ink">#{{ $rental->id_record }}</strong> encontra-se confirmado e ativo a partir de hoje.
+                @else
+                    O seu aluguer <strong class="font-mono text-ink">#{{ $rental->id_record }}</strong> encontra-se confirmado e os equipamentos estão reservados exclusivamente para o período escolhido.
+                @endif
             </p>
 
             <dl class="mt-6 grid grid-cols-1 gap-4 border-y border-stone-200 py-5 text-sm sm:grid-cols-2">

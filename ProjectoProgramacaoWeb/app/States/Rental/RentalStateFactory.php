@@ -8,6 +8,7 @@ use App\Models\RentalRecord;
 class RentalStateFactory
 {
     public static function for(RentalRecord $rental): RentalState
+    # Actualização de estado de aluguer de pedido, dependendo do estado declarado no atributos order_status
     {
         $status = $rental->order_status instanceof RentalStatus
             ? $rental->order_status

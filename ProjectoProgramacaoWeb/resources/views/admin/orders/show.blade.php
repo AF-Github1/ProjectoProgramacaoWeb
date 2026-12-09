@@ -10,7 +10,7 @@
         $claimedByOther = $admin ? $order->isClaimedByOther($admin) : false;
         $lockedByOther = $claimedByOther && ! ($admin?->isFull() ?? false);
         $selectedTechIds = array_map('intval', old('technicians', $assignedIds));
-        $selectedLeadId = (int) old('lead_technician', $order->id_lead_technician ?? ($assignedIds[0] ?? 0));
+        $selectedLeadId = (int) old('lead_technician', $order->technician ?? ($assignedIds[0] ?? 0));
     @endphp
 
     <x-breadcrumbs :items="[
@@ -105,7 +105,7 @@
                                     @foreach ($order->technicians as $assignedTech)
                                         <li class="inline-flex items-center gap-1.5 border border-stone-200 bg-accent-50 px-2.5 py-1 text-xs">
                                             <span class="font-semibold text-ink">{{ $assignedTech->name }}</span>
-                                            @if ((int) $order->id_lead_technician === (int) $assignedTech->id_technician)
+                                            @if ((int) $order->technician === (int) $assignedTech->id_technician)
                                                 <span class="bg-brand-500 px-1.5 py-0.5 text-[10px] font-bold uppercase text-secondary">Responsável</span>
                                             @endif
                                         </li>

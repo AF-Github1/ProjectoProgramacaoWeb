@@ -45,7 +45,7 @@ class CartController extends Controller
 
         return redirect()
             ->route('cart.index')
-            ->with('success', "{$equipment->name} adicionado ao carrinho.");
+            ->with('success', "Equipamento \"{$equipment->name}\" adicionado ao carrinho.");
     }
 
     public function destroy(int $equipment, CartService $cart): RedirectResponse

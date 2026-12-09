@@ -10,6 +10,7 @@ use App\Models\RentalRecord;
 use Illuminate\Console\Command;
 
 class ActivateDueRentals extends Command
+# Actualização de estado perante alugueres que estejam a começar para um determinado dia
 {
     protected $signature = 'rentals:activate-due';
 

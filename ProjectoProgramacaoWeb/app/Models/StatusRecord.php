@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StatusRecord extends Model
+# StatusRecord, que descreve o estado actual de um determinado equipamento, incluindo a data de inicio e fim
+# da indisponabilidade e a razão
 {
     use HasFactory;
 

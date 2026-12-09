@@ -59,10 +59,10 @@
             <p class="mt-2 font-display text-2xl font-bold text-ink">{{ $counts['pending_payment'] }}</p>
             @if ($counts['first_pending_id'])
                 <a
-                    href="{{ route('payment.create', $counts['first_pending_id']) }}"
+                    href="{{ $counts['pending_payment'] > 1 ? route('client.rentals.index', ['tab' => 'pending']) : route('payment.create', $counts['first_pending_id']) }}"
                     class="mt-1 inline-block text-xs font-bold uppercase tracking-wider text-brand-700 hover:underline"
                 >
-                    Pagar →
+                    {{ $counts['pending_payment'] > 1 ? 'Ver pendentes →' : 'Pagar →' }}
                 </a>
             @else
                 <p class="mt-1 text-xs text-ink-muted">Sem pendências</p>

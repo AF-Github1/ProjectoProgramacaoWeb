@@ -181,7 +181,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (backToTopButtons.length > 0) {
         const updateBackToTop = () => {
             const show = window.scrollY > 300;
-            backToTopButtons.forEach((btn) => btn.classList.toggle('hidden', !show));
+            backToTopButtons.forEach((btn) => {
+                btn.classList.toggle('hidden', !show);
+                btn.classList.toggle('inline-flex', show);
+            });
         };
 
         updateBackToTop();
@@ -224,6 +227,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (updateUrl && window.history && window.history.replaceState) {
                 const url = new URL(window.location.href);
                 url.searchParams.set('tab', tabName);
+                if (tabName !== 'clients') {
+                    url.searchParams.delete('page');
+                }
                 window.history.replaceState({}, '', url.toString());
             }
 
@@ -352,5 +358,59 @@ document.addEventListener('DOMContentLoaded', () => {
         field.addEventListener('focus', selectRadio);
         field.addEventListener('input', selectRadio);
         field.addEventListener('change', selectRadio);
+    });
+
+    // Toggle checkout delivery panels and flag stale quote preview on input changes
+    document.querySelectorAll('[data-checkout-form]').forEach((form) => {
+        const radios = Array.from(form.querySelectorAll('input[name="destination_mode"]'));
+        const panels = Array.from(form.querySelectorAll('[data-destination-panel]'));
+        const staleNotice = document.querySelector('[data-checkout-stale-notice]');
+
+        const syncPanels = () => {
+            const active = radios.find((r) => r.checked)?.value ?? 'pickup';
+            panels.forEach((panel) => {
+                panel.classList.toggle('hidden', panel.getAttribute('data-destination-panel') !== active);
+            });
+        };
+
+        const markStale = () => {
+            if (staleNotice) {
+                staleNotice.classList.remove('hidden');
+            }
+        };
+
+        syncPanels();
+
+        radios.forEach((radio) => {
+            radio.addEventListener('change', () => {
+                syncPanels();
+                markStale();
+            });
+        });
+
+        form.querySelectorAll('#checkout-from, #checkout-until, #checkout-worksite, #checkout-municipality').forEach((el) => {
+            el.addEventListener('change', markStale);
+        });
+    });
+
+    // Live GPS coordinate sync when selecting a municipality on technician forms
+    document.querySelectorAll('[data-municipality-coords]').forEach((select) => {
+        let coordsMap = {};
+        try {
+            coordsMap = JSON.parse(select.getAttribute('data-municipality-coords') || '{}');
+        } catch {
+            coordsMap = {};
+        }
+
+        const latInput = document.querySelector(select.getAttribute('data-lat-target') || '');
+        const lngInput = document.querySelector(select.getAttribute('data-lng-target') || '');
+
+        select.addEventListener('change', () => {
+            const coords = coordsMap[select.value];
+            if (Array.isArray(coords) && coords.length === 2) {
+                if (latInput) latInput.value = Number(coords[0]).toFixed(7);
+                if (lngInput) lngInput.value = Number(coords[1]).toFixed(7);
+            }
+        });
     });
 });

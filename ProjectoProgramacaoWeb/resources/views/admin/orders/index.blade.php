@@ -199,7 +199,7 @@
                                     @endif
                                 @endcan
                             @endif
-                            <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">Gerir</a>
+                            <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">{{ $admin->can('admin.process-rentals') ? 'Gerir' : 'Ver' }}</a>
                         </div>
                     </td>
                 </tr>

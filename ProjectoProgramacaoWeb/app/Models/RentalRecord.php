@@ -161,6 +161,7 @@ class RentalRecord extends Model
     }
 
     public function state(): RentalState
+    # Ligação a RentalStateFactory.php
     {
         return RentalStateFactory::for($this);
     }

@@ -11,6 +11,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 
 class ForceUpdateRentalCommand implements Command, DescribesAdminAction
+# Para permitir administradores alterar alugueres manualmente, sendo esta ação registada
 {
     private const ALLOWED_FIELDS = [
         'rental_date',
@@ -21,9 +22,19 @@ class ForceUpdateRentalCommand implements Command, DescribesAdminAction
         'description',
     ];
 
+    private const FIELD_LABELS = [
+        'rental_date' => 'data de início',
+        'max_return_date' => 'devolução prevista',
+        'return_date' => 'devolução efetiva',
+        'price' => 'preço',
+        'order_status' => 'estado',
+        'description' => 'descrição',
+    ];
+
     private array $diffs = [];
 
     public function __construct(
+        # construir instância com os dados relevantes antes de passar aos restantes serviços
         private RentalRecord $rental,
         private array $changes,
         private string $reason,
@@ -54,7 +65,8 @@ class ForceUpdateRentalCommand implements Command, DescribesAdminAction
         foreach (array_keys($filtered) as $field) {
             $after = $this->formatValue($this->rental->getAttribute($field));
             if ($before[$field] !== $after) {
-                $this->diffs[] = "{$field} {$before[$field]}→{$after}";
+                $label = self::FIELD_LABELS[$field] ?? $field;
+                $this->diffs[] = "{$label} {$before[$field]}→{$after}";
             }
         }
 
@@ -62,6 +74,7 @@ class ForceUpdateRentalCommand implements Command, DescribesAdminAction
     }
 
     public function adminDescription(): string
+    # log admin, que inclui a alteração feita
     {
         $clientName = $this->rental->client?->name ?? "cliente #{$this->rental->id_user}";
         $diffText = $this->diffs !== [] ? implode(', ', $this->diffs) : 'sem alterações efetivas';
@@ -72,7 +85,11 @@ class ForceUpdateRentalCommand implements Command, DescribesAdminAction
     private function formatValue(mixed $value): string
     {
         if ($value === null) {
-            return 'null';
+            return 'vazio';
+        }
+
+        if ($value instanceof RentalStatus) {
+            return $value->label();
         }
 
         if ($value instanceof BackedEnum) {
@@ -80,7 +97,7 @@ class ForceUpdateRentalCommand implements Command, DescribesAdminAction
         }
 
         if ($value instanceof CarbonInterface) {
-            return $value->toDateString();
+            return $value->format('d/m/Y');
         }
 
         return Str::limit((string) $value, 25, '…');

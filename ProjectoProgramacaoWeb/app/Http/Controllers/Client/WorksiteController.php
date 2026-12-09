@@ -54,13 +54,11 @@ class WorksiteController extends Controller
 
         $municipality = (string) $validated['municipality'];
         [$lat, $lng] = $this->municipalityCoordinates($municipality);
-        $address = trim((string) $validated['address']);
+        $address = $this->formatAddressWithMunicipality((string) $validated['address'], $municipality);
 
         Location::create([
             'name' => trim((string) $validated['name']),
-            'address' => str_contains(mb_strtolower($address), mb_strtolower($municipality))
-                ? $address
-                : "{$address}, {$municipality}",
+            'address' => $address,
             'postal_code' => $validated['postal_code'] ?? null,
             'type' => 'worksite',
             'latitude' => $lat,
@@ -80,6 +78,7 @@ class WorksiteController extends Controller
 
         return view('client.worksites.edit', [
             'worksite' => $worksite,
+            'streetAddress' => $this->stripKnownMunicipality((string) $worksite->address),
             'municipalities' => array_keys(config('rentals.municipalities', [])),
             'selectedMunicipality' => $this->detectMunicipality($worksite),
         ]);
@@ -92,13 +91,11 @@ class WorksiteController extends Controller
 
         $municipality = (string) $validated['municipality'];
         [$lat, $lng] = $this->municipalityCoordinates($municipality);
-        $address = trim((string) $validated['address']);
+        $address = $this->formatAddressWithMunicipality((string) $validated['address'], $municipality);
 
         $worksite->update([
             'name' => trim((string) $validated['name']),
-            'address' => str_contains(mb_strtolower($address), mb_strtolower($municipality))
-                ? $address
-                : "{$address}, {$municipality}",
+            'address' => $address,
             'postal_code' => $validated['postal_code'] ?? null,
             'latitude' => $lat,
             'longitude' => $lng,
@@ -142,11 +139,12 @@ class WorksiteController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'address' => ['required', 'string', 'max:255'],
-            'postal_code' => ['nullable', 'string', 'max:20'],
+            'postal_code' => ['nullable', 'string', 'max:20', 'regex:/^\d{4}-\d{3}$/'],
             'municipality' => ['required', 'string', Rule::in($municipalities)],
         ], [
             'name.required' => 'Indique um nome identificador para a obra.',
             'address.required' => 'Indique a morada da obra.',
+            'postal_code.regex' => 'Indique um código postal válido no formato 9500-000.',
             'municipality.required' => 'Selecione o concelho da obra.',
             'municipality.in' => 'O concelho selecionado não é válido.',
         ], [
@@ -193,5 +191,31 @@ class WorksiteController extends Controller
         }
 
         return array_key_first($municipalities);
+    }
+
+    private function stripKnownMunicipality(string $address): string
+    {
+        $clean = trim($address);
+        $municipalities = array_keys(config('rentals.municipalities', []));
+
+        foreach ($municipalities as $known) {
+            $pattern = '/\s*,\s*'.preg_quote($known, '/').'\s*$/iu';
+            $stripped = preg_replace($pattern, '', $clean);
+            if ($stripped !== null && $stripped !== $clean) {
+                $clean = trim($stripped);
+                break;
+            }
+        }
+
+        return $clean;
+    }
+
+    private function formatAddressWithMunicipality(string $address, string $municipality): string
+    {
+        $clean = $this->stripKnownMunicipality($address);
+
+        return str_contains(mb_strtolower($clean), mb_strtolower($municipality))
+            ? $clean
+            : "{$clean}, {$municipality}";
     }
 }

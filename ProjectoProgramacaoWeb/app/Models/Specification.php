@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Specification extends Model
+# Atributos para com specification, de modo a descrever as características do equipamento
 {
     use HasFactory;
 

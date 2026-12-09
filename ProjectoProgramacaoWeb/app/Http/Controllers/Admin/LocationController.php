@@ -61,9 +61,11 @@ class LocationController extends Controller
         $location = Location::create($data);
         Cache::forget('footer.warehouses');
 
+        $typeLabel = $location->type === 'warehouse' ? 'armazém' : 'base técnica';
+
         $this->logger->log(
             $request->user('admin'),
-            "Criou o local \"{$location->name}\" ({$location->type}, #{$location->id_location})."
+            "Criou o local \"{$location->name}\" ({$typeLabel}, #{$location->id_location})."
         );
 
         return redirect()

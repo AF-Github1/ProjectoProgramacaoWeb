@@ -34,8 +34,9 @@
     </div>
 
     <div data-tab-group>
+        @php $canProcessRentals = $admin->can('admin.process-rentals'); @endphp
         {{-- Priority Alerts Strip (read-only informational overview) --}}
-        <section aria-label="Resumo de alertas prioritários" class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <section aria-label="Resumo de alertas prioritários" class="mb-6 grid grid-cols-2 gap-4 {{ $canProcessRentals ? 'lg:grid-cols-4' : 'lg:grid-cols-3' }}">
             <div class="card border-t-4 {{ $overdueTotalCount > 0 ? 'border-t-status-overdue' : 'border-t-brand-500' }} p-4">
                 <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Alugueres em atraso</p>
                 <p class="mt-1.5 font-display text-2xl font-bold {{ $overdueTotalCount > 0 ? 'text-status-overdue' : 'text-ink' }}">
@@ -52,13 +53,15 @@
                 <p class="mt-1 text-xs text-ink-muted">Assistência &amp; prolongamentos</p>
             </div>
 
-            <div class="card border-t-4 border-t-secondary p-4">
-                <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Em tratamento por si</p>
-                <p class="mt-1.5 font-display text-2xl font-bold text-ink">
-                    {{ $myClaimedCount }}
-                </p>
-                <p class="mt-1 text-xs text-ink-muted">Tickets sob a sua gestão</p>
-            </div>
+            @if ($canProcessRentals)
+                <div class="card border-t-4 border-t-secondary p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Em tratamento por si</p>
+                    <p class="mt-1.5 font-display text-2xl font-bold text-ink">
+                        {{ $myClaimedCount }}
+                    </p>
+                    <p class="mt-1 text-xs text-ink-muted">Tickets sob a sua gestão</p>
+                </div>
+            @endif
 
             <div class="card border-t-4 border-t-stone-400 p-4">
                 <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Alugueres ativos</p>
@@ -156,7 +159,11 @@
                 <div class="text-xs text-ink-muted">
                     <p class="font-semibold text-ink">Gestão de tickets de alertas e atrasos</p>
                     <p class="mt-0.5">
-                        Assuma tickets para indicar que estão em tratamento e ocultá-los dos outros administradores. Tickets sem resolução regressam automaticamente à lista de espera após 7 dias.
+                        @if ($canProcessRentals)
+                            Assuma tickets para indicar que estão em tratamento e ocultá-los dos outros administradores. Tickets sem resolução regressam automaticamente à lista de espera após 7 dias.
+                        @else
+                            Vista de consulta de alugueres em atraso e pedidos pendentes. A sua conta tem acesso só de leitura.
+                        @endif
                     </p>
                 </div>
 
@@ -367,7 +374,7 @@
                                         @endcan
 
                                         <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">
-                                            Gerir
+                                            {{ $canProcessRentals ? 'Gerir' : 'Ver' }}
                                         </a>
                                     </div>
                                 </li>
@@ -404,7 +411,7 @@
                     </div>
 
                     <fieldset class="flex flex-col gap-1">
-                        <legend class="form-label">Estado do equipamento nos gráficos</legend>
+                        <legend class="form-label">Estado do equipamento (gráficos e receita)</legend>
                         <div class="mt-1 flex flex-wrap items-center gap-4">
                             <label for="stats-include-active" class="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
                                 <input
@@ -517,7 +524,7 @@
                 <div>
                     <h2 class="font-display text-xl font-bold text-ink">Clientes</h2>
                     <p class="text-xs text-ink-muted">
-                        Pesquise por nome ou e-mail e consulte estatísticas individuais ou force alterações.
+                        Pesquise por nome ou e-mail e consulte estatísticas individuais{{ $admin->isFull() ? ' ou force alterações' : '' }}.
                     </p>
                 </div>
 
@@ -803,7 +810,7 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-right">
-                                <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">Gerir</a>
+                                <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">{{ $canProcessRentals ? 'Gerir' : 'Ver' }}</a>
                             </td>
                         </tr>
                     @endforeach

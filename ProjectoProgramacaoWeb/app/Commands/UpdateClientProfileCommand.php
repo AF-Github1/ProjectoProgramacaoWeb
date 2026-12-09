@@ -7,6 +7,7 @@ use App\Commands\Contracts\DescribesAdminAction;
 use App\Models\Client;
 
 class UpdateClientProfileCommand implements Command, DescribesAdminAction
+# Actualização de perfil de cliente por ação administrativa
 {
     private const ALLOWED_FIELDS = [
         'name',
@@ -40,8 +41,22 @@ class UpdateClientProfileCommand implements Command, DescribesAdminAction
     }
 
     public function adminDescription(): string
+    # log admin, 
     {
-        $fields = $this->updatedFields !== [] ? implode(', ', $this->updatedFields) : 'nenhum';
+        $labels = [
+            'name' => 'nome',
+            'email' => 'e-mail',
+            'phone' => 'telefone',
+            'address' => 'morada',
+            'password' => 'palavra-passe',
+        ];
+
+        $translated = array_map(
+            fn (string $field): string => $labels[$field] ?? $field,
+            $this->updatedFields
+        );
+
+        $fields = $translated !== [] ? implode(', ', $translated) : 'nenhum';
 
         return "Editou perfil do cliente #{$this->client->id_user} ({$this->client->name}): {$fields}.";
     }

@@ -41,7 +41,7 @@ class ForceUpdateRentalCommandTest extends TestCase
         $log = AdminActionHistory::first();
         $this->assertNotNull($log);
         $this->assertEquals($admin->id_admin, $log->id_admin);
-        $this->assertStringContainsString('order_status returned→cancelled', $log->description);
+        $this->assertStringContainsString('estado Devolvido→Cancelado', $log->description);
         $this->assertStringContainsString('Erro de faturação reportado pelo cliente', $log->description);
     }
 }

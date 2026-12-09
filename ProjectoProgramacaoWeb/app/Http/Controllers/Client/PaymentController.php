@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Enums\RentalStatus;
 use App\Exceptions\EquipmentUnavailable;
 use App\Exceptions\InvalidRentalTransition;
 use App\Facades\Rentals;
@@ -50,9 +51,15 @@ class PaymentController extends Controller
                 ->with('error', $e->getMessage());
         }
 
+        $rental->refresh();
+
+        $message = $rental->order_status === RentalStatus::Active
+            ? 'Pagamento simulado confirmado! O seu aluguer encontra-se ativo a partir de hoje.'
+            : 'Pagamento simulado confirmado! O equipamento ficou reservado para o período indicado.';
+
         return redirect()
             ->route('payment.confirmation', $rental)
-            ->with('success', 'Pagamento simulado confirmado! O equipamento ficou reservado para o período indicado.');
+            ->with('success', $message);
     }
 
     public function confirmation(RentalRecord $rental): View

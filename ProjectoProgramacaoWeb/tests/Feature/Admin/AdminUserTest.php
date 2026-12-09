@@ -44,7 +44,7 @@ class AdminUserTest extends TestCase
 
         $log = AdminActionHistory::where('id_admin', $full->id_admin)->latest('id_action')->first();
         $this->assertNotNull($log);
-        $this->assertStringContainsString('partial→full', $log->description);
+        $this->assertStringContainsString('Acesso parcial→Acesso total', $log->description);
 
         // Log out full admin and verify created admin can log in via auth flow
         $this->actingAs($full, 'admin')->post(route('logout'));

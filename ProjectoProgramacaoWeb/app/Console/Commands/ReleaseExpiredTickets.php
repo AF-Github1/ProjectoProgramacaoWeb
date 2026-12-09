@@ -7,6 +7,8 @@ use App\Models\RentalRecord;
 use Illuminate\Console\Command;
 
 class ReleaseExpiredTickets extends Command
+# Contém lógica para descolar tickets não resolvidos à mais de 7 dias, de forma a evitar que fiquem presos a um
+# administrador permanentemente
 {
     protected $signature = 'tickets:release-expired';
 

@@ -31,14 +31,18 @@ class TechnicianRequest extends FormRequest
 
     public function coordinates(): array
     {
+        if ($this->filled('municipality')) {
+            $municipality = (string) $this->validated('municipality');
+            $coords = config("rentals.municipalities.{$municipality}", [37.7412, -25.6756]);
+
+            return [(float) $coords[0], (float) $coords[1]];
+        }
+
         if ($this->filled('latitude') && $this->filled('longitude')) {
             return [(float) $this->validated('latitude'), (float) $this->validated('longitude')];
         }
 
-        $municipality = (string) $this->validated('municipality');
-        $coords = config("rentals.municipalities.{$municipality}", [37.7412, -25.6756]);
-
-        return [(float) $coords[0], (float) $coords[1]];
+        return [37.7412, -25.6756];
     }
 
     public function messages(): array

@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\Facade;
 class Rentals extends Facade
 {
     protected static function getFacadeAccessor(): string
+    # Facade para RentalManager.php
     {
         return RentalManager::class;
     }

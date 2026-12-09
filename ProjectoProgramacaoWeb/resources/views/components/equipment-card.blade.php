@@ -62,18 +62,18 @@
         </div>
     </div>
 
-    <div class="border-t border-stone-200 bg-accent-50 px-5 py-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-                <p class="font-display text-lg font-bold text-ink">
+    <div class="border-t border-stone-200 bg-accent-50 px-4 py-4 sm:px-5">
+        <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="font-display text-base font-bold text-ink xl:text-lg">
                     <x-price :amount="$daily" suffix="/dia" />
                 </p>
-                <p class="text-xs text-ink-muted">
+                <p class="truncate text-xs text-ink-muted">
                     Semana: <x-price :amount="$weekly" />
                 </p>
             </div>
 
-            <a href="{{ $detailUrl }}" class="btn btn-secondary whitespace-nowrap px-3 py-1.5 text-xs">
+            <a href="{{ $detailUrl }}" class="btn btn-secondary shrink-0 whitespace-nowrap px-3 py-1.5 text-xs">
                 Ver detalhes
             </a>
         </div>

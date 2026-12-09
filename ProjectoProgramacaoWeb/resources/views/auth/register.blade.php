@@ -115,10 +115,13 @@
                             name="password"
                             type="password"
                             required
+                            minlength="8"
                             autocomplete="new-password"
-                            @error('password') aria-invalid="true" aria-describedby="register-password-error" @enderror
+                            aria-describedby="register-password-hint @error('password') register-password-error @enderror"
+                            @error('password') aria-invalid="true" @enderror
                             class="input mt-1.5 @error('password') input-error @enderror"
                         >
+                        <p id="register-password-hint" class="mt-1 text-xs text-ink-muted">Mínimo de 8 caracteres.</p>
                         @error('password')<p id="register-password-error" class="form-error">{{ $message }}</p>@enderror
                     </div>
 

@@ -14,7 +14,7 @@
                     Alugueres Construção Civil Lda.
                 </p>
                 <p class="mt-3 text-sm text-stone-300">
-                    Gerencie reservas, prolongamentos, faturas e pedidos de assistência técnica num só lugar.
+                    Gira reservas, prolongamentos, faturas e pedidos de assistência técnica num só lugar.
                 </p>
             </div>
 

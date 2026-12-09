@@ -26,7 +26,7 @@
 
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div class="lg:col-span-2">
-            <form method="POST" action="{{ route('checkout.store') }}" data-submit-once class="space-y-6">
+            <form method="POST" action="{{ route('checkout.store') }}" data-submit-once data-checkout-form class="space-y-6">
                 @csrf
 
                 {{-- Dates --}}
@@ -114,7 +114,7 @@
                                 </span>
                             </label>
 
-                            <div class="mt-3 pl-7">
+                            <div data-destination-panel="existing" class="mt-3 pl-7 {{ $currentMode === 'existing' ? '' : 'hidden' }}">
                                 <label for="checkout-worksite" class="form-label">Obra guardada</label>
                                 <select
                                     id="checkout-worksite"
@@ -163,7 +163,7 @@
                                 </span>
                             </label>
 
-                            <div class="mt-4 grid grid-cols-1 gap-4 pl-7 sm:grid-cols-2">
+                            <div data-destination-panel="new" class="mt-4 grid grid-cols-1 gap-4 pl-7 sm:grid-cols-2 {{ $currentMode === 'new' ? '' : 'hidden' }}">
                                 <div class="sm:col-span-2">
                                     <label for="checkout-worksite-name" class="form-label">Nome da obra</label>
                                     <input
@@ -309,6 +309,9 @@
                         {{ $quoteError }}
                     </x-alert>
                 @elseif ($quote)
+                    <div data-checkout-stale-notice role="status" aria-live="polite" class="mb-4 hidden border-l-4 border-brand-500 bg-brand-50 p-3 text-xs font-medium text-brand-900">
+                        As datas ou a opção de entrega foram alteradas. Clique em <strong>Calcular preço</strong> para atualizar o orçamento antes de confirmar.
+                    </div>
                     <dl class="space-y-2.5 text-sm">
                         <div class="flex justify-between">
                             <dt class="text-ink-muted">Duração</dt>

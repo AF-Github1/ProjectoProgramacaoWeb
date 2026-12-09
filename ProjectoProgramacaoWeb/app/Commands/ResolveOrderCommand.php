@@ -7,6 +7,7 @@ use App\Commands\Contracts\DescribesAdminAction;
 use App\Models\Order;
 
 class ResolveOrderCommand implements Command, DescribesAdminAction
+# actualização de aluguer ou pedido de extensão por ação administrativa
 {
     public function __construct(
         private Order $order,
@@ -35,11 +36,20 @@ class ResolveOrderCommand implements Command, DescribesAdminAction
     }
 
     public function adminDescription(): string
+    # log admin, que inclui os técnicos chamados
     {
+        $statusLabel = match ($this->status) {
+            'pending' => 'pendente',
+            'approved' => 'aprovado',
+            'completed' => 'concluído',
+            'rejected' => 'rejeitado',
+            default => $this->status,
+        };
+
         $techInfo = $this->technicianIds !== null
             ? ' ('.count(array_unique($this->technicianIds)).' técnico(s) atribuído(s))'
             : '';
 
-        return "Atualizou pedido #{$this->order->id} para estado {$this->status}{$techInfo}.";
+        return "Atualizou pedido #{$this->order->id} para estado {$statusLabel}{$techInfo}.";
     }
 }

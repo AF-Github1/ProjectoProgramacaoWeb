@@ -54,7 +54,7 @@ class AdminUserController extends Controller
 
         $this->logger->log(
             $request->user('admin'),
-            "Criou administrador \"{$admin->name}\" ({$admin->email}, permissão {$admin->permission->value})."
+            "Criou administrador \"{$admin->name}\" ({$admin->email}, permissão {$admin->permission->label()})."
         );
 
         return redirect()
@@ -95,8 +95,10 @@ class AdminUserController extends Controller
 
         $admin->update($attributes);
 
+        $oldPermissionLabel = AdminPermission::from($oldPermission)->label();
+        $newPermissionLabel = AdminPermission::from($validated['permission'])->label();
         $permNote = $oldPermission !== $validated['permission']
-            ? " (permissão {$oldPermission}→{$validated['permission']})"
+            ? " (permissão {$oldPermissionLabel}→{$newPermissionLabel})"
             : '';
 
         $this->logger->log(

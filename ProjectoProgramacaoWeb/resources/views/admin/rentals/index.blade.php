@@ -124,7 +124,7 @@
                         <x-price :amount="$rental->price ?? 0" />
                     </td>
                     <td class="whitespace-nowrap px-4 py-3 text-right">
-                        <a href="{{ route('admin.rentals.show', $rental) }}" class="btn btn-secondary btn-sm">Gerir</a>
+                        <a href="{{ route('admin.rentals.show', $rental) }}" class="btn btn-secondary btn-sm">{{ auth('admin')->user()?->can('admin.process-rentals') ? 'Gerir' : 'Ver' }}</a>
                     </td>
                 </tr>
             @endforeach

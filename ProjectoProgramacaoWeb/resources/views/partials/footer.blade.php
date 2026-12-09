@@ -15,8 +15,8 @@
                     Alugueres Construção Civil Lda. — Aluguer profissional de equipamento e veículos de construção na Região Autónoma dos Açores.
                 </p>
                 <p class="mt-3 text-xs text-stone-400">
-                    Tel.: +351 296 000 000<br>
-                    E-mail: geral@alugueres-acores.pt
+                    Tel.: <a href="tel:+351296000000" class="hover:text-brand-400">+351 296 000 000</a><br>
+                    E-mail: <a href="mailto:geral@alugueres-acores.pt" class="hover:text-brand-400">geral@alugueres-acores.pt</a>
                 </p>
             </div>
 

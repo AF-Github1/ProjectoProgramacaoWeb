@@ -48,7 +48,14 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
                 <label for="tech-mun" class="form-label">Concelho (define GPS)</label>
-                <select id="tech-mun" name="municipality" class="input mt-1.5 @error('municipality') input-error @enderror">
+                <select
+                    id="tech-mun"
+                    name="municipality"
+                    data-municipality-coords='@json($municipalityCoords ?? config("rentals.municipalities", []))'
+                    data-lat-target="#tech-lat"
+                    data-lng-target="#tech-lng"
+                    class="input mt-1.5 @error('municipality') input-error @enderror"
+                >
                     <option value="">— Usar coordenadas —</option>
                     @foreach ($municipalities as $mun)
                         <option value="{{ $mun }}" @selected(old('municipality') === $mun)>{{ $mun }}</option>

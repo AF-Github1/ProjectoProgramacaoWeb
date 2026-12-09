@@ -110,7 +110,13 @@
                     <div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3">
                         <dt class="font-semibold text-ink-muted">Devolução efetiva</dt>
                         <dd class="text-ink sm:col-span-2">
-                            {{ $rental->return_date?->format('d/m/Y') ?? 'Ainda não devolvido' }}
+                            @if ($rental->return_date)
+                                {{ $rental->return_date->format('d/m/Y') }}
+                            @elseif ($status === \App\Enums\RentalStatus::Cancelled)
+                                —
+                            @else
+                                Ainda não devolvido
+                            @endif
                         </dd>
                     </div>
                     <div class="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3">
@@ -367,6 +373,7 @@
             :action="route('client.rentals.cancel', $rental)"
             method="POST"
             confirm-label="Sim, cancelar aluguer"
+            cancel-label="Voltar"
         />
     @endif
 @endsection

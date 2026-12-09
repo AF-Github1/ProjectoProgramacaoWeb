@@ -21,6 +21,7 @@ class ExtendRentalCommand implements Command
     private PricingCalculator $pricing;
 
     public function __construct(
+        # construir instância com os dados relevantes antes de passar aos restantes serviços
         private RentalRecord $rental,
         private CarbonInterface $newUntil,
         private PaymentData $paymentData,
@@ -32,8 +33,9 @@ class ExtendRentalCommand implements Command
     }
 
     public function execute(): Order
+    # Criação de extensão para pedido de aluguer existente
     {
-        // Lock the rental row inside the surrounding transaction to prevent concurrent double-extensions.
+        # Criação de lock  para com entrada em base de dados para evitar concorrência de extensões
         $this->rental = RentalRecord::query()
             ->whereKey($this->rental->getKey())
             ->lockForUpdate()
@@ -41,13 +43,13 @@ class ExtendRentalCommand implements Command
 
         $state = $this->rental->state();
         if (! $state->can('extend')) {
-            $state->extend($this->newUntil, 0.0); // throws InvalidRentalTransition
+            $state->extend($this->newUntil, 0.0);
         }
 
         $currentMax = $this->rental->max_return_date->copy()->startOfDay();
         $targetEnd = $this->newUntil->copy()->startOfDay();
 
-        if ($targetEnd->lessThanOrEqualTo($currentMax)) {
+        if ($targetEnd->lessThanOrEqualTo($currentMax)) { # evitar extensões para trás
             throw new InvalidArgumentException('A nova data de devolução deve ser posterior à data limite atual.');
         }
 
@@ -77,6 +79,7 @@ class ExtendRentalCommand implements Command
 
         $quote = $this->pricing->extensionQuote($this->rental, $targetEnd);
 
+        # Criação entidade aluguer
         $order = Order::create([
             'user' => $this->rental->id_user,
             'technician' => null,
@@ -85,7 +88,7 @@ class ExtendRentalCommand implements Command
             'type' => 'extension',
             'support_type' => null,
             'status' => 'approved',
-            'description' => "Extensão do aluguer até {$targetEnd->toDateString()} (+{$quote->days} dias).",
+            'description' => "Extensão do aluguer até {$targetEnd->format('d/m/Y')} (+{$quote->days} dias).",
             'requested_return_date' => $targetEnd->toDateString(),
             'technicians_requested' => 1,
         ]);

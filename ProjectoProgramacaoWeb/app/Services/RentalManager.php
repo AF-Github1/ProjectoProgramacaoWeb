@@ -72,6 +72,7 @@ class RentalManager
     }
 
     public function deliver(RentalRecord $rental, Admin $by): RentalRecord
+    # Operação passada para CommandInvoker.php como objecto de command
     {
         return $this->invoker->run(new DeliverRentalCommand($rental), $by);
     }

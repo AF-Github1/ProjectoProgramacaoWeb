@@ -2,7 +2,7 @@
     $holderValue = old('card_holder', $defaultHolder ?? auth('client')->user()?->name ?? '');
     $numberValue = old('card_number', '4242 4242 4242 4242');
     $expiryValue = old('card_expiry', $defaultExpiry ?? now()->addYears(2)->format('m/y'));
-    $cvcValue = old('card_cvc', '123');
+    $cvcValue = $errors->has('card_cvc') ? '' : old('card_cvc', '123');
 @endphp
 
 <div class="space-y-4">
@@ -15,9 +15,10 @@
             value="{{ $holderValue }}"
             required
             autocomplete="cc-name"
+            @error('card_holder') aria-invalid="true" aria-describedby="card-holder-error" @enderror
             class="input mt-1.5 @error('card_holder') input-error @enderror"
         >
-        @error('card_holder')<p class="form-error">{{ $message }}</p>@enderror
+        @error('card_holder')<p id="card-holder-error" class="form-error">{{ $message }}</p>@enderror
     </div>
 
     <div>
@@ -30,9 +31,10 @@
             value="{{ $numberValue }}"
             placeholder="4242 4242 4242 4242"
             required
+            @error('card_number') aria-invalid="true" aria-describedby="card-number-error" @enderror
             class="input mt-1.5 font-mono @error('card_number') input-error @enderror"
         >
-        @error('card_number')<p class="form-error">{{ $message }}</p>@enderror
+        @error('card_number')<p id="card-number-error" class="form-error">{{ $message }}</p>@enderror
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -45,9 +47,10 @@
                 value="{{ $expiryValue }}"
                 placeholder="11/28"
                 required
+                @error('card_expiry') aria-invalid="true" aria-describedby="card-expiry-error" @enderror
                 class="input mt-1.5 font-mono @error('card_expiry') input-error @enderror"
             >
-            @error('card_expiry')<p class="form-error">{{ $message }}</p>@enderror
+            @error('card_expiry')<p id="card-expiry-error" class="form-error">{{ $message }}</p>@enderror
         </div>
 
         <div>
@@ -60,9 +63,10 @@
                 value="{{ $cvcValue }}"
                 placeholder="123"
                 required
+                @error('card_cvc') aria-invalid="true" aria-describedby="card-cvc-error" @enderror
                 class="input mt-1.5 font-mono @error('card_cvc') input-error @enderror"
             >
-            @error('card_cvc')<p class="form-error">{{ $message }}</p>@enderror
+            @error('card_cvc')<p id="card-cvc-error" class="form-error">{{ $message }}</p>@enderror
         </div>
     </div>
 </div>

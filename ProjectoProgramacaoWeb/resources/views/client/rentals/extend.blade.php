@@ -143,7 +143,7 @@
                             </a>
 
                             <button type="submit" id="extend-submit-btn" class="btn btn-primary btn-lg">
-                                Confirmar prolongamento (<x-price :amount="$quote->total" />)
+                                <span>Confirmar prolongamento (<x-price :amount="$quote->total" />)</span>
                             </button>
                         </div>
                     </form>

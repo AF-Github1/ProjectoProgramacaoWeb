@@ -228,6 +228,11 @@
                 <div class="space-y-4">
                     @can('admin.process-rentals')
                         @if ($canDeliver)
+                            @if ($rental->rental_date && $rental->rental_date->copy()->startOfDay()->gt(today()))
+                                <p class="text-xs text-ink-muted">
+                                    Início previsto em <strong class="text-ink">{{ $rental->rental_date->format('d/m/Y') }}</strong>. Registar a entrega agora ativa o aluguer antecipadamente.
+                                </p>
+                            @endif
                             <form method="POST" action="{{ route('admin.rentals.deliver', $rental) }}">
                                 @csrf
                                 <button type="submit" class="btn btn-primary w-full">
@@ -242,6 +247,12 @@
                                     Atraso em tratamento por <strong>{{ $rental->claimedBy?->name ?? 'outro administrador' }}</strong>. Apenas o responsável ou um administrador completo pode registar a devolução.
                                 </x-alert>
                             @else
+                                @php
+                                    $todayStr = today()->toDateString();
+                                    $minReturnDate = $rental->rental_date && $rental->rental_date->copy()->startOfDay()->gt(today())
+                                        ? $todayStr
+                                        : $rental->rental_date?->toDateString();
+                                @endphp
                                 <form method="POST" action="{{ route('admin.rentals.return', $rental) }}" class="space-y-3 border border-stone-200 bg-accent-50 p-4">
                                     @csrf
                                     <div>
@@ -250,8 +261,9 @@
                                             id="admin-return-date"
                                             name="return_date"
                                             type="date"
-                                            min="{{ $rental->rental_date?->toDateString() }}"
-                                            value="{{ old('return_date', today()->toDateString()) }}"
+                                            min="{{ $minReturnDate }}"
+                                            max="{{ $todayStr }}"
+                                            value="{{ old('return_date', $todayStr) }}"
                                             class="input mt-1.5 @error('return_date') input-error @enderror"
                                         >
                                         @error('return_date')<p class="form-error">{{ $message }}</p>@enderror

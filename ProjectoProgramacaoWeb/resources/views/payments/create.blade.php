@@ -41,7 +41,7 @@
                         </a>
 
                         <button type="submit" class="btn btn-primary btn-lg">
-                            Confirmar pagamento simulado (<x-price :amount="$rental->price" />)
+                            <span>Confirmar pagamento simulado (<x-price :amount="$rental->price" />)</span>
                         </button>
                     </div>
                 </form>

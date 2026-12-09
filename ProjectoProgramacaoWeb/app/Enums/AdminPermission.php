@@ -3,6 +3,7 @@
 namespace App\Enums;
 
 enum AdminPermission: string
+# enum para permissões de admninistrador de modo a definir permissões
 {
     case Full = 'full';
     case Partial = 'partial';
