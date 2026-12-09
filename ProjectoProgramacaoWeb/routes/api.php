@@ -1,5 +1,17 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| RESTful API Routes (/api/v1)
+|--------------------------------------------------------------------------
+| - Public routes: login (issues Sanctum Bearer token for Client or Admin)
+|   and read-only catalogue endpoints (equipment, categories, specs, locations).
+| - Protected routes ('auth:sanctum'): require a valid Bearer token (401 JSON
+|   if missing/invalid) and resolve $request->user() as Client or Admin.
+| - Role checks reuse the same Gates ('can:*') and Policies as web.php,
+|   returning 403 JSON when the authenticated role lacks permission.
+*/
+
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ClientController;
@@ -13,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware('throttle:60,1')->name('api.')->group(function () {
     // Public auth
+    // Verifies Client or Admin credentials and returns a Sanctum Bearer token (rate-limited: 10/min)
     Route::post('/auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:10,1')
         ->name('auth.login');
@@ -120,6 +133,7 @@ Route::prefix('v1')->middleware('throttle:60,1')->name('api.')->group(function (
                 ->whereNumber('client');
         });
 
+        // Full-admin-only permanent purge of already soft-deleted equipment (can:admin.purge-equipment)
         Route::middleware('can:admin.purge-equipment')->group(function () {
             Route::delete('/equipment/{equipment}/purge', [EquipmentController::class, 'purge'])
                 ->withTrashed()

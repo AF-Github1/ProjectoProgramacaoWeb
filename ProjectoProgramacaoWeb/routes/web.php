@@ -44,6 +44,7 @@ use App\Http\Controllers\Client\WorksiteController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
+// Public landing page & equipment catalogue (accessible to guests, clients, and admins)
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/equipamentos', [CatalogController::class, 'index'])->name('catalog.index');
@@ -52,6 +53,7 @@ Route::get('/equipamentos/{equipment}', [CatalogController::class, 'show'])
     ->whereNumber('equipment')
     ->name('catalog.show');
 
+// Guest-only authentication routes (logged-in clients/admins are redirected to their dashboard)
 Route::middleware('guest:client,admin')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
@@ -62,10 +64,12 @@ Route::middleware('guest:client,admin')->group(function () {
         ->name('register.store');
 });
 
+// Unified logout for whichever session guard ('client' or 'admin') is currently active
 Route::post('/logout', [LogoutController::class, 'destroy'])
     ->middleware('auth:client,admin')
     ->name('logout');
 
+// Client-only rental & payment workflow (not-admin returns 403 for admins; auth:client checks client session; can:rent verifies Client model)
 Route::middleware(['not-admin', 'auth:client', 'can:rent'])->group(function () {
     Route::get('/carrinho', [CartController::class, 'index'])->name('cart.index');
     Route::post('/carrinho/{equipment}', [CartController::class, 'store'])
@@ -101,6 +105,7 @@ Route::middleware(['not-admin', 'auth:client', 'can:rent'])->group(function () {
         });
 });
 
+// Client self-service area (/conta): dashboard, profile, rentals & cancellation, and client-owned worksites
 Route::middleware(['not-admin', 'auth:client'])
     ->prefix('conta')
     ->name('client.')
@@ -125,6 +130,7 @@ Route::middleware(['not-admin', 'auth:client'])
             ->whereNumber('worksite');
     });
 
+// Admin area (/admin): not-client returns 403 for clients; auth:admin checks admin session; can:admin.view allows full, partial, and read_only admins
 Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
     ->prefix('admin')
     ->name('admin.')
@@ -146,6 +152,7 @@ Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
             ->whereNumber('order')
             ->name('orders.show');
 
+        // Operational & Full admins (can:admin.process-rentals): deliver/return rentals, resolve orders, and claim/release/resolve tickets
         Route::middleware('can:admin.process-rentals')->group(function () {
             Route::post('/alugueres/{rental}/entregar', [AdminRentalController::class, 'deliver'])
                 ->whereNumber('rental')
@@ -178,6 +185,7 @@ Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
                 ->name('tickets.rentals.resolve');
         });
 
+        // Full admins only (can:admin.force-edit-clients): edit clients, force-edit rentals with mandatory audit reason, and cancel rentals
         Route::middleware('can:admin.force-edit-clients')->group(function () {
             Route::get('/clientes/{client}/editar', [AdminClientController::class, 'edit'])
                 ->whereNumber('client')
@@ -202,6 +210,7 @@ Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
 
         // Inventory management: register create/store/edit/update/destroy (manage-inventory) BEFORE {param} show (admin.view)
         Route::prefix('inventario')->group(function () {
+            // Inventory write operations (Operational & Full admins: can:admin.manage-inventory)
             Route::middleware('can:admin.manage-inventory')->group(function () {
                 Route::resource('equipamentos', AdminEquipmentController::class)
                     ->except(['index', 'show'])
@@ -245,6 +254,7 @@ Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
                     ->whereNumber('status_record');
             });
 
+            // Permanent purge of soft-deleted equipment (Full admins only: can:admin.purge-equipment)
             Route::middleware('can:admin.purge-equipment')->group(function () {
                 Route::delete('equipamentos/{equipment}/purgar', [AdminEquipmentController::class, 'purge'])
                     ->withTrashed()
@@ -252,6 +262,7 @@ Route::middleware(['not-client', 'auth:admin', 'can:admin.view'])
                     ->name('equipment.purge');
             });
 
+            // Inventory read-only list & detail pages (all admin levels via parent can:admin.view)
             Route::resource('equipamentos', AdminEquipmentController::class)
                 ->only(['index', 'show'])
                 ->names('equipment')
