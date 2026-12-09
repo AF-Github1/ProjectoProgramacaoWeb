@@ -4,7 +4,7 @@ namespace App\Commands;
 
 use App\Commands\Contracts\Command;
 use App\Enums\RentalStatus;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Models\Order;
 use App\Models\RentalRecord;
 use App\Models\Technician;
@@ -27,7 +27,7 @@ class RequestSupportCommand implements Command
     public function execute(): Order
     {
         if (! in_array($this->rental->order_status, [RentalStatus::Reserved, RentalStatus::Active], true)) {
-            throw new InvalidRentalTransition(
+            throw new DomainException(
                 'Só é possível pedir assistência técnica para alugueres reservados ou ativos.'
             );
         }

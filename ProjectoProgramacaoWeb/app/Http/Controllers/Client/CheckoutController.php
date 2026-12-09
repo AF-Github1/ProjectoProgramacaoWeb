@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Client;
 
-use App\Exceptions\EquipmentUnavailable;
+use DomainException;
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CheckoutRequest;
@@ -74,7 +74,7 @@ class CheckoutController extends Controller
                     $untilDate,
                     $previewDestination
                 );
-            } catch (EquipmentUnavailable|InvalidArgumentException $e) {
+            } catch (DomainException|InvalidArgumentException $e) {
                 $quoteError = $e->getMessage();
             } catch (\Throwable) {
                 $quoteError = 'Datas inválidas. Verifique o período selecionado.';
@@ -147,7 +147,7 @@ class CheckoutController extends Controller
                     description: $request->validated('description'),
                 );
             });
-        } catch (EquipmentUnavailable|InvalidArgumentException $e) {
+        } catch (DomainException|InvalidArgumentException $e) {
             return back()
                 ->withInput()
                 ->with('error', $e->getMessage());

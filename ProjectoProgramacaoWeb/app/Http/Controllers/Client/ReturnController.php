@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Client;
 
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
 use App\Models\RentalRecord;
@@ -17,7 +17,7 @@ class ReturnController extends Controller
 
         try {
             Rentals::return($rental, today());
-        } catch (InvalidRentalTransition $e) {
+        } catch (DomainException $e) {
             return redirect()
                 ->route('client.rentals.show', $rental)
                 ->with('error', $e->getMessage());

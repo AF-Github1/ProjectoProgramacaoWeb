@@ -5,7 +5,7 @@ namespace Tests\Feature\Commands;
 use App\Commands\CommandInvoker;
 use App\Commands\PurgeEquipmentCommand;
 use App\Enums\RentalStatus;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Models\Admin;
 use App\Models\AdminActionHistory;
 use App\Models\Equipment;
@@ -71,8 +71,8 @@ class PurgeEquipmentCommandTest extends TestCase
 
         try {
             $invoker->run(new PurgeEquipmentCommand($unit), $fullAdmin);
-            $this->fail('Expected InvalidRentalTransition to be thrown.');
-        } catch (InvalidRentalTransition) {
+            $this->fail('Expected DomainException to be thrown.');
+        } catch (DomainException) {
             // Expected
         }
 

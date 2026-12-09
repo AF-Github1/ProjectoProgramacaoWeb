@@ -5,7 +5,7 @@ namespace Tests\Feature\Commands;
 use App\Commands\CancelRentalCommand;
 use App\Commands\CommandInvoker;
 use App\Enums\RentalStatus;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Models\Admin;
 use App\Models\RentalRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,7 +30,7 @@ class CancelRentalCommandTest extends TestCase
     {
         $rental = RentalRecord::factory()->active()->create();
 
-        $this->expectException(InvalidRentalTransition::class);
+        $this->expectException(DomainException::class);
 
         app(CommandInvoker::class)->run(new CancelRentalCommand($rental));
     }

@@ -3,7 +3,7 @@
 namespace Tests\Feature\States;
 
 use App\Enums\RentalStatus;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Models\RentalRecord;
 use App\States\Rental\ActiveState;
 use App\States\Rental\CancelledState;
@@ -126,7 +126,7 @@ class RentalStateTest extends TestCase
         $state = $rental->state();
 
         $this->assertFalse($state->can($action));
-        $this->expectException(InvalidRentalTransition::class);
+        $this->expectException(DomainException::class);
 
         match ($action) {
             'pay' => $state->pay(),

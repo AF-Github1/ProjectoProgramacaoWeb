@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers\Client;
 
-use App\Exceptions\EquipmentUnavailable;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ExtensionRequest;
@@ -111,11 +110,13 @@ class ExtensionController extends Controller
 
         try {
             Rentals::extend($rental, $newUntil, $request->toPaymentData());
-        } catch (InvalidRentalTransition $e) {
-            return redirect()
-                ->route('client.rentals.show', $rental)
-                ->with('error', $e->getMessage());
-        } catch (EquipmentUnavailable) {
+        } catch (DomainException $e) {
+            if (! $rental->fresh()->state()->can('extend')) {
+                return redirect()
+                    ->route('client.rentals.show', $rental)
+                    ->with('error', $e->getMessage());
+            }
+
             $rental->loadMissing('equipment');
             $extraFrom = $rental->max_return_date->copy()->startOfDay()->addDay();
             $targetDate = Carbon::parse($newUntil)->startOfDay();

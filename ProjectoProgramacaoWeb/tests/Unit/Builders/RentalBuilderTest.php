@@ -4,7 +4,7 @@ namespace Tests\Unit\Builders;
 
 use App\Builders\RentalBuilder;
 use App\Enums\RentalStatus;
-use App\Exceptions\EquipmentUnavailable;
+use DomainException;
 use App\Models\Client;
 use App\Models\Equipment;
 use App\Models\Location;
@@ -137,9 +137,9 @@ class RentalBuilderTest extends TestCase
                 ->until(now()->addDays(6))
                 ->build();
 
-            $this->fail('Expected EquipmentUnavailable exception was not thrown.');
-        } catch (EquipmentUnavailable $e) {
-            $this->assertSame([$equipment->pin], $e->pins());
+            $this->fail('Expected DomainException was not thrown.');
+        } catch (DomainException $e) {
+            $this->assertStringContainsString((string) $equipment->pin, $e->getMessage());
         }
     }
 }

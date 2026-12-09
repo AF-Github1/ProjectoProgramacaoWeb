@@ -5,7 +5,7 @@ namespace App\Commands;
 use App\Commands\Contracts\Command;
 use App\Commands\Contracts\DescribesAdminAction;
 use App\Enums\RentalStatus;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Models\Equipment;
 
 class PurgeEquipmentCommand implements Command, DescribesAdminAction
@@ -34,7 +34,7 @@ class PurgeEquipmentCommand implements Command, DescribesAdminAction
             ->exists();
 
         if ($hasNonTerminal) {
-            throw new InvalidRentalTransition(
+            throw new DomainException(
                 "Não é possível eliminar o equipamento PIN #{$this->pin} porque possui alugueres ativos, reservados ou pendentes."
             );
         }

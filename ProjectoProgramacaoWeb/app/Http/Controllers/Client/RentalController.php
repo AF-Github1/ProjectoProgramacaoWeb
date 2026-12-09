@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Client;
 
 use App\Enums\RentalStatus;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
 use App\Models\RentalRecord;
@@ -101,7 +101,7 @@ class RentalController extends Controller
 
         try {
             Rentals::cancel($rental);
-        } catch (InvalidRentalTransition $e) {
+        } catch (DomainException $e) {
             return redirect()
                 ->route('client.rentals.show', $rental)
                 ->with('error', $e->getMessage());

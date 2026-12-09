@@ -1,7 +1,5 @@
 <?php
 
-use App\Exceptions\EquipmentUnavailable;
-use App\Exceptions\InvalidRentalTransition;
 use App\Http\Middleware\EnsureNotAdmin;
 use App\Http\Middleware\EnsureNotClient;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -36,7 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return $request->is('api/*') || $request->expectsJson();
         });
 
-        $exceptions->render(function (InvalidRentalTransition $e, Request $request) {
+        $exceptions->render(function (\DomainException $e, Request $request) {
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'message' => $e->getMessage(),
@@ -47,21 +45,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->back()
                 ->withInput()
                 ->withErrors(['rental' => $e->getMessage()])
-                ->with('error', $e->getMessage());
-        });
-
-        $exceptions->render(function (EquipmentUnavailable $e, Request $request) {
-            if ($request->expectsJson() || $request->is('api/*')) {
-                return response()->json([
-                    'message' => $e->getMessage(),
-                    'pins' => $e->pins(),
-                ], 422);
-            }
-
-            return redirect()
-                ->back()
-                ->withInput()
-                ->withErrors(['equipment' => $e->getMessage()])
                 ->with('error', $e->getMessage());
         });
     })->create();

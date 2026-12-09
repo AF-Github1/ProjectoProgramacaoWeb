@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Commands\CommandInvoker;
 use App\Commands\DeliverRentalCommand;
 use App\Enums\RentalStatus;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Models\RentalRecord;
 use Illuminate\Console\Command;
 
@@ -30,7 +30,7 @@ class ActivateDueRentals extends Command
             try {
                 $invoker->run(new DeliverRentalCommand($rental), null);
                 $activated++;
-            } catch (InvalidRentalTransition $e) {
+            } catch (DomainException $e) {
                 $skipped++;
                 $this->warn("Ignorado aluguer #{$rental->id_record}: {$e->getMessage()}");
             }

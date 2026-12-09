@@ -2,7 +2,7 @@
 
 namespace App\Builders;
 
-use App\Exceptions\EquipmentUnavailable;
+use DomainException;
 use App\Models\Client;
 use App\Models\Equipment;
 use App\Models\Location;
@@ -154,7 +154,9 @@ class RentalBuilder
         }
 
         if ($unavailablePins !== []) {
-            throw new EquipmentUnavailable($unavailablePins);
+            throw new DomainException(
+                'Um ou mais equipamentos selecionados não estão disponíveis para o período indicado (PIN: '.implode(', ', $unavailablePins).').'
+            );
         }
 
         $this->equipment->each(fn (Equipment $unit) => $unit->loadMissing(['specification', 'location']));

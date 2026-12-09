@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Builders\RentalBuilder;
 use App\Commands\CancelRentalCommand;
-use App\Commands\CommandInvoker;
+use App\Commands\CommandInvoker; # invoker a nível de preparar
 use App\Commands\CreateRentalCommand;
 use App\Commands\DeliverRentalCommand;
 use App\Commands\ExtendRentalCommand;
@@ -53,7 +53,7 @@ class RentalManager
         CarbonInterface|string $until,
         ?Location $destination = null,
         ?string $description = null,
-    ): RentalRecord {
+    ): RentalRecord { 
         $draft = $this->buildDraft($client, $pins, $from, $until, $destination, $description);
 
         return $this->invoker->run(new CreateRentalCommand($draft));

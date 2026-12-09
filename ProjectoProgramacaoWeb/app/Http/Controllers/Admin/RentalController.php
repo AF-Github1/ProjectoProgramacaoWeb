@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\RentalStatus;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
 use App\Models\Client;
@@ -106,7 +106,7 @@ class RentalController extends Controller
     {
         try {
             Rentals::deliver($rental, $request->user('admin'));
-        } catch (InvalidRentalTransition $e) {
+        } catch (DomainException $e) {
             return redirect()
                 ->route('admin.rentals.show', $rental)
                 ->with('error', $e->getMessage());
@@ -143,7 +143,7 @@ class RentalController extends Controller
 
         try {
             Rentals::return($rental, $date, $admin);
-        } catch (InvalidRentalTransition $e) {
+        } catch (DomainException $e) {
             return redirect()
                 ->route('admin.rentals.show', $rental)
                 ->with('error', $e->getMessage());
@@ -158,7 +158,7 @@ class RentalController extends Controller
     {
         try {
             Rentals::cancel($rental, $request->user('admin'));
-        } catch (InvalidRentalTransition $e) {
+        } catch (DomainException $e) {
             return redirect()
                 ->route('admin.rentals.show', $rental)
                 ->with('error', $e->getMessage());

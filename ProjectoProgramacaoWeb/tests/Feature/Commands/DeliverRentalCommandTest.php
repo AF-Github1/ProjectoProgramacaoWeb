@@ -5,7 +5,7 @@ namespace Tests\Feature\Commands;
 use App\Commands\CommandInvoker;
 use App\Commands\DeliverRentalCommand;
 use App\Enums\RentalStatus;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Models\Admin;
 use App\Models\RentalRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,7 +31,7 @@ class DeliverRentalCommandTest extends TestCase
         $admin = Admin::factory()->partial()->create();
         $rental = RentalRecord::factory()->pendingPayment()->create();
 
-        $this->expectException(InvalidRentalTransition::class);
+        $this->expectException(DomainException::class);
 
         app(CommandInvoker::class)->run(new DeliverRentalCommand($rental), $admin);
     }

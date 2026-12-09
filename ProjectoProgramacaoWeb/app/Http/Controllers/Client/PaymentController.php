@@ -3,8 +3,7 @@
 namespace App\Http\Controllers\Client;
 
 use App\Enums\RentalStatus;
-use App\Exceptions\EquipmentUnavailable;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PaymentRequest;
@@ -41,11 +40,13 @@ class PaymentController extends Controller
 
         try {
             Rentals::pay($rental, $request->toPaymentData());
-        } catch (InvalidRentalTransition $e) {
-            return redirect()
-                ->route('client.rentals.show', $rental)
-                ->with('error', $e->getMessage());
-        } catch (EquipmentUnavailable $e) {
+        } catch (DomainException $e) {
+            if (! $rental->fresh()->state()->can('pay')) {
+                return redirect()
+                    ->route('client.rentals.show', $rental)
+                    ->with('error', $e->getMessage());
+            }
+
             return back()
                 ->withInput($request->except(['card_cvc', 'card_number']))
                 ->with('error', $e->getMessage());

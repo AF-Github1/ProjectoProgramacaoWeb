@@ -3,7 +3,7 @@
 namespace App\Commands;
 
 use App\Commands\Contracts\Command;
-use App\Exceptions\EquipmentUnavailable;
+use DomainException;
 use App\Models\Equipment;
 use App\Models\Order;
 use App\Models\Payment;
@@ -74,7 +74,9 @@ class ExtendRentalCommand implements Command
         }
 
         if ($unavailablePins !== []) {
-            throw new EquipmentUnavailable($unavailablePins);
+            throw new DomainException(
+                'Um ou mais equipamentos selecionados não estão disponíveis para o período indicado (PIN: '.implode(', ', $unavailablePins).').'
+            );
         }
 
         $quote = $this->pricing->extensionQuote($this->rental, $targetEnd);

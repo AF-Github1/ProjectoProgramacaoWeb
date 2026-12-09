@@ -5,8 +5,7 @@ namespace Tests\Feature\Commands;
 use App\Commands\CommandInvoker;
 use App\Commands\PayRentalCommand;
 use App\Enums\RentalStatus;
-use App\Exceptions\EquipmentUnavailable;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Models\Equipment;
 use App\Models\RentalRecord;
 use App\Support\PaymentData;
@@ -48,7 +47,7 @@ class PayRentalCommandTest extends TestCase
         ]);
         $second->equipment()->attach([$equipment->pin]);
 
-        $this->expectException(EquipmentUnavailable::class);
+        $this->expectException(DomainException::class);
 
         app(CommandInvoker::class)->run(
             new PayRentalCommand($second, new PaymentData('Ana Costa', '4242 4242 4242 4242', '11/28', '123'))
@@ -59,7 +58,7 @@ class PayRentalCommandTest extends TestCase
     {
         $rental = RentalRecord::factory()->reserved()->create();
 
-        $this->expectException(InvalidRentalTransition::class);
+        $this->expectException(DomainException::class);
 
         app(CommandInvoker::class)->run(
             new PayRentalCommand($rental, new PaymentData('Ana Costa', '4242 4242 4242 4242', '11/28', '123'))

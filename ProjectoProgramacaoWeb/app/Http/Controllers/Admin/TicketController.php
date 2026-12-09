@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Facades\Rentals;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
@@ -146,7 +146,7 @@ class TicketController extends Controller
 
         try {
             Rentals::return($rental, today(), $admin);
-        } catch (InvalidRentalTransition $e) {
+        } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
 

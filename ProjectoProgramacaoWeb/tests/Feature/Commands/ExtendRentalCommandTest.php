@@ -5,8 +5,7 @@ namespace Tests\Feature\Commands;
 use App\Commands\CommandInvoker;
 use App\Commands\ExtendRentalCommand;
 use App\Enums\RentalStatus;
-use App\Exceptions\EquipmentUnavailable;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Models\Equipment;
 use App\Models\RentalRecord;
 use App\Models\Specification;
@@ -82,9 +81,9 @@ class ExtendRentalCommandTest extends TestCase
                     new PaymentData('Pedro Lopes', '4242 4242 4242 4242', '12/29', '123')
                 )
             );
-            $this->fail('Expected EquipmentUnavailable exception was not thrown.');
-        } catch (EquipmentUnavailable $e) {
-            $this->assertSame([$equipment->pin], $e->pins());
+            $this->fail('Expected DomainException was not thrown.');
+        } catch (DomainException $e) {
+            $this->assertStringContainsString((string) $equipment->pin, $e->getMessage());
         }
 
         $this->assertDatabaseCount('order', 0);
@@ -95,7 +94,7 @@ class ExtendRentalCommandTest extends TestCase
     {
         $rental = RentalRecord::factory()->returned()->create();
 
-        $this->expectException(InvalidRentalTransition::class);
+        $this->expectException(DomainException::class);
 
         app(CommandInvoker::class)->run(
             new ExtendRentalCommand(

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Commands\CommandInvoker;
 use App\Commands\PurgeEquipmentCommand;
 use App\Enums\RentalStatus;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Equipment;
@@ -185,7 +185,7 @@ class EquipmentController extends Controller
                 new PurgeEquipmentCommand($equipment),
                 $request->user('admin')
             );
-        } catch (InvalidRentalTransition $e) {
+        } catch (DomainException $e) {
             return redirect()
                 ->route('admin.equipment.index', ['show' => $equipment->trashed() ? 'discarded' : 'active'])
                 ->with('error', $e->getMessage());

@@ -5,7 +5,7 @@ namespace Tests\Feature\Commands;
 use App\Commands\CommandInvoker;
 use App\Commands\ReturnRentalCommand;
 use App\Enums\RentalStatus;
-use App\Exceptions\InvalidRentalTransition;
+use DomainException;
 use App\Models\Admin;
 use App\Models\RentalRecord;
 use Carbon\Carbon;
@@ -33,7 +33,7 @@ class ReturnRentalCommandTest extends TestCase
     {
         $rental = RentalRecord::factory()->reserved()->create();
 
-        $this->expectException(InvalidRentalTransition::class);
+        $this->expectException(DomainException::class);
 
         app(CommandInvoker::class)->run(new ReturnRentalCommand($rental, now()));
     }

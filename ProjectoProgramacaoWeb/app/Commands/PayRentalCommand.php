@@ -3,7 +3,7 @@
 namespace App\Commands;
 
 use App\Commands\Contracts\Command;
-use App\Exceptions\EquipmentUnavailable;
+use DomainException;
 use App\Models\Equipment;
 use App\Models\Payment;
 use App\Models\RentalRecord;
@@ -63,7 +63,9 @@ class PayRentalCommand implements Command
         }
 
         if ($unavailablePins !== []) {
-            throw new EquipmentUnavailable($unavailablePins);
+            throw new DomainException(
+                'Um ou mais equipamentos selecionados não estão disponíveis para o período indicado (PIN: '.implode(', ', $unavailablePins).').'
+            );
         }
         # criação de instância de pagamento
         $payment = Payment::create([
