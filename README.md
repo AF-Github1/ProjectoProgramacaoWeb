@@ -8,7 +8,7 @@ Plataforma Web em Laravel  para aluguer de equipamento e veículos de construç�
 - **Fluxo completo de aluguer (cliente):** carrinho por PIN, gestão de obras próprias, checkout com cálculo automático de descontos (10% ≥ 7 dias; 25% ≥ 28 dias) e transporte (Haversine), pagamento simulado pré-preenchido com validação, cancelamento, prolongamento, pedidos de assistência técnica (atribuição automática de técnicos mais próximos, incluído no contrato) e devolução.
 - **Painel de cliente & administração:** gráficos interativos em **Chart.js** (utilização mensal em dias-equipamento, despesa/receita mensal, top categorias), médias semanais/mensais/anuais, lista pesquisável de clientes, entrega/devolução/cancelamento, **alteração forçada** com motivo obrigatório e histórico de auditoria (`admin_action_history`).
 - **Gestão de inventário & acessos:** CRUD completo de equipamentos, especificações, categorias, locais, técnicos, indisponibilidades e administradores com perfis `full`, `partial` e `read_only`.
-- **API RESTful (`/api/v1`):** autenticação por tokens pessoais **Laravel Sanctum** com CRUD e ciclo de vida de alugueres — ver [ProjectoProgramacaoWeb/docs/API.md](ProjectoProgramacaoWeb/docs/API.md).
+- **API RESTful (`/api/v1`):** autenticação por tokens pessoais **Laravel Sanctum** com CRUD e ciclo de vida de alugueres 
 
 ## Requisitos e Instalação
 
@@ -35,7 +35,7 @@ Para iniciar localmente:
 php artisan serve
 ```
 
-Para ativar automaticamente reservas cuja data de início chegou (`rentals:activate-due`), execute também o agendador em desenvolvimento (ou configure cron em produção):
+Para ativar automaticamente reservas cuja data de início chegou (`rentals:activate-due`), execute também o agendador em desenvolvimento:
 
 ```bash
 php artisan schedule:work
@@ -43,14 +43,12 @@ php artisan schedule:work
 
 ## Testes
 
-A suite de testes corre em SQLite `:memory:` (configurada em `phpunit.xml`):
-
 ```bash
 cd ProjectoProgramacaoWeb
 php artisan test
 ```
 
-## Contas de Demonstração (criadas pelo seeder)
+## Contas de Demonstração
 
 Palavra-passe de todas as contas demo: **`password`**
 
@@ -61,11 +59,4 @@ Palavra-passe de todas as contas demo: **`password`**
 | Gestor Operacional | `partial@partial.com` | Admin (`partial`) |
 | Auditor Só Leitura | `readonly@readonly.com` | Admin (`read_only`) |
 
-## Arquitetura e Padrões
 
-- **MVC:** controladores finos em `app/Http/Controllers/{Auth,Client,Admin,Api}`, validação em `FormRequest`, vistas Blade + Tailwind CSS v4.
-- **State:** `app/States/Rental/*` (`PendingPayment`, `Reserved`, `Active`, `Returned`, `Cancelled`).
-- **Builder:** `app/Builders/RentalBuilder.php`, `app/Builders/EquipmentSearchBuilder.php`.
-- **Command:** `app/Commands/*` + `CommandInvoker` (transações DB + registo automático de auditoria).
-- **Facade:** `App\Facades\Rentals` → `App\Services\RentalManager`.
-- **Factories & Seeders:** `database/factories/*` e `database/seeders/*`.
