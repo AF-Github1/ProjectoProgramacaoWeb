@@ -1,41 +1,57 @@
-# Alugueres Construção Civil Lda.
+# Alugueres Construção Civil Lda
 
-Plataforma Web em Laravel  para aluguer de equipamento e veículos de construção (Programação Web 2026/27, Universidade dos Açores — Grupo 3).
+Aplicação web em Laravel para aluguer de equipamento e veículos de construção (Programação Web 2026/27, Universidade dos Açores, Grupo 3)
 
-## Funcionalidades
+## Requisitos
 
-- **Catálogo público:** pesquisa por palavra-chave, filtros por categoria, armazém e período de disponibilidade, ordenação, detalhe técnico e períodos indisponíveis.
-- **Fluxo completo de aluguer (cliente):** carrinho por PIN, gestão de obras próprias, checkout com cálculo automático de descontos (10% ≥ 7 dias; 25% ≥ 28 dias) e transporte (Haversine), pagamento simulado pré-preenchido com validação, cancelamento, prolongamento, pedidos de assistência técnica (atribuição automática de técnicos mais próximos, incluído no contrato) e devolução.
-- **Painel de cliente & administração:** gráficos interativos em **Chart.js** (utilização mensal em dias-equipamento, despesa/receita mensal, top categorias), médias semanais/mensais/anuais, lista pesquisável de clientes, entrega/devolução/cancelamento, **alteração forçada** com motivo obrigatório e histórico de auditoria (`admin_action_history`).
-- **Gestão de inventário & acessos:** CRUD completo de equipamentos, especificações, categorias, locais, técnicos, indisponibilidades e administradores com perfis `full`, `partial` e `read_only`.
-- **API RESTful (`/api/v1`):** autenticação por tokens pessoais **Laravel Sanctum** com CRUD e ciclo de vida de alugueres 
+- PHP 8.2+ (extensões `pdo_mysql` e `pdo_sqlite`)
+- Composer 2
+- Node.js 20+ (npm)
+- MySQL
 
-## Requisitos e Instalação
+## Instalação
 
-- PHP 8.2+ (com `pdo_mysql` e `pdo_sqlite`), Composer 2, Node.js 20+, MySQL (XAMPP).
+1. Entrar na pasta do projeto Laravel e instalar dependências:
 
 ```bash
 cd ProjectoProgramacaoWeb
 composer install
 npm install
 npm run build
-cp .env.example .env
-php artisan key:generate
 ```
 
-Configure a base de dados MySQL em `.env` (`DB_DATABASE=aluguer_equipamentos`) e execute:
+2. Criar o ficheiro de ambiente a partir do modelo:
 
 ```bash
+cp .env.example .env
+```
+
+Em Windows:
+
+```cmd
+copy .env.example .env
+```
+
+3. Criar a base de dados `aluguer_equipamentos` no MySQL e confirmar as credenciais (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) em `.env`.
+
+4. Gerar a chave da aplicação, correr as migrations e carregar os dados de demonstração:
+
+```bash
+php artisan key:generate
 php artisan migrate:fresh --seed
 ```
 
-Para iniciar localmente:
+## Execução
+
+Iniciar o servidor local:
 
 ```bash
 php artisan serve
 ```
 
-Para ativar automaticamente reservas cuja data de início chegou (`rentals:activate-due`), execute também o agendador em desenvolvimento:
+A aplicação fica disponível em `http://127.0.0.1:8000`.
+
+Opcionalmente, para correr em desenvolvimento as tarefas agendadas (`rentals:activate-due` e `tickets:release-expired`):
 
 ```bash
 php artisan schedule:work
@@ -48,15 +64,13 @@ cd ProjectoProgramacaoWeb
 php artisan test
 ```
 
-## Contas de Demonstração
+## Contas de teste
 
-Palavra-passe de todas as contas demo: **`password`**
+A palavra-passe de todas as contas de demonstração é `password`.
 
 | Conta | E-mail | Perfil |
-|---|---|---|
-| Cliente (com histórico) | `client@client.com` | Cliente |
-| Administrador Total | `admin@admin.com` | Admin (`full`) |
-| Gestor Operacional | `partial@partial.com` | Admin (`partial`) |
-| Auditor Só Leitura | `readonly@readonly.com` | Admin (`read_only`) |
-
-
+| --- | --- | --- |
+| Cliente | client@client.com | Cliente |
+| Administrador total | admin@admin.com | Admin (`full`) |
+| Gestor operacional | partial@partial.com | Admin (`partial`) |
+| Auditor só de leitura | readonly@readonly.com | Admin (`read_only`) |
