@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class RentalController extends Controller
+# Lida com pedidos por parte de qualquer utilizador a nível de adicionar, listar, actualizar,
+# eliminar, realizar devolução, extender, pagar ou suporte técnico de alugueres
 {
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -56,6 +58,7 @@ class RentalController extends Controller
     }
 
     public function store(Request $request): JsonResponse
+    # Valida e criar aluguer
     {
         $client = $request->user();
 
@@ -95,6 +98,7 @@ class RentalController extends Controller
     }
 
     public function show(Request $request, RentalRecord $rental): RentalResource
+    # Carrega aluguer
     {
         Gate::forUser($request->user())->authorize('view', $rental);
 
@@ -104,6 +108,7 @@ class RentalController extends Controller
     }
 
     public function update(Request $request, RentalRecord $rental): RentalResource
+    # Actualiza aluguer
     {
         $admin = $request->user();
         $statuses = array_map(fn (RentalStatus $s) => $s->value, RentalStatus::cases());
@@ -128,6 +133,7 @@ class RentalController extends Controller
     }
 
     public function destroy(Request $request, RentalRecord $rental): RentalResource
+    # Elimina aluguer
     {
         $user = $request->user();
         Gate::forUser($user)->authorize('cancel', $rental);
@@ -139,6 +145,7 @@ class RentalController extends Controller
     }
 
     public function pay(PaymentRequest $request, RentalRecord $rental): JsonResponse
+    # Criação de pagamento perante aluguer
     {
         Gate::forUser($request->user())->authorize('view', $rental);
 
@@ -151,6 +158,7 @@ class RentalController extends Controller
     }
 
     public function return(Request $request, RentalRecord $rental): RentalResource
+    # Devolução de aluguer
     {
         $user = $request->user();
 
@@ -174,6 +182,7 @@ class RentalController extends Controller
     }
 
     public function extend(ExtensionRequest $request, RentalRecord $rental): JsonResponse
+    # Extensão de aluguer
     {
         $order = Rentals::extend(
             $rental,

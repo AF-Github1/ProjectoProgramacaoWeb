@@ -11,6 +11,7 @@ use Illuminate\View\View;
 class ActionHistoryController extends Controller
 {
     public function index(Request $request): View
+    # read-only, lida com a devolução de histórico de ações de utilizadores, de acordo com os filtros utilizados
     {
         $adminId = $request->query('admin');
         $from = $request->query('from');

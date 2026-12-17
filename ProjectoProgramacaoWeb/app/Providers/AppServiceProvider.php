@@ -19,6 +19,10 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
+
+# Definação de acessos por gates de forma a determinar se clientes ou admins
+# tem acesso ao recurso que estão a tentar aceder
+
 {
     public function register(): void
     {

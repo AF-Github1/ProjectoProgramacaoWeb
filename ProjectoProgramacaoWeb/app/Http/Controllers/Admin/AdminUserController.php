@@ -13,6 +13,7 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class AdminUserController extends Controller
+# lida com as ações de administração de forma a criar, editar ou eliminar instâncias
 {
     public function __construct(
         private AdminActionLogger $logger,
@@ -42,6 +43,7 @@ class AdminUserController extends Controller
     }
 
     public function store(Request $request): RedirectResponse
+    # criação administrador
     {
         $validated = $this->validateAdmin($request, true);
 
@@ -63,6 +65,7 @@ class AdminUserController extends Controller
     }
 
     public function edit(Admin $admin): View
+    # edição administrador
     {
         return view('admin.admins.edit', [
             'adminUser' => $admin,
@@ -71,6 +74,7 @@ class AdminUserController extends Controller
     }
 
     public function update(Request $request, Admin $admin): RedirectResponse
+    # Actualização de dados de outros admins
     {
         $actor = $request->user('admin');
         $validated = $this->validateAdmin($request, false, $admin);
@@ -112,6 +116,7 @@ class AdminUserController extends Controller
     }
 
     public function destroy(Request $request, Admin $admin): RedirectResponse
+    # Eliminação de outros admins
     {
         $actor = $request->user('admin');
 
@@ -136,6 +141,7 @@ class AdminUserController extends Controller
     }
 
     private function validateAdmin(Request $request, bool $isCreate, ?Admin $admin = null): array
+    # para validação de dados de criação/actualização de admin
     {
         $permissions = array_map(fn (AdminPermission $p) => $p->value, AdminPermission::cases());
 

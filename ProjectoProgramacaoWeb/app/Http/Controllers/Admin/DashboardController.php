@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
+# Agregação de dados para devolver view de dashboard
 {
     public function index(Request $request, DashboardStats $stats): View
     {

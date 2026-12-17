@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class EquipmentSearchBuilder
+
 {
     private AvailabilityService $availability;
 

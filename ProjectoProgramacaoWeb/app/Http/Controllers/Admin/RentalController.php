@@ -15,6 +15,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class RentalController extends Controller
+# Listagem e gestão de alugueres por administradores (ações diretas de edição)
 {
     public function index(Request $request): View
     {

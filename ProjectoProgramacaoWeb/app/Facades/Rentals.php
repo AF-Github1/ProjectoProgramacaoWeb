@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\Facade;
 class Rentals extends Facade # Facade da parte de laravel, não manualmente criada
 {
     protected static function getFacadeAccessor(): string
-    # Facade para RentalManager.php
+    # Facade para RentalManager.php, substitui 
     {
         return RentalManager::class;
     }

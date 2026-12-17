@@ -14,13 +14,14 @@ use Carbon\Carbon;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
+# Classe para listagem de catalogo
 {
     public function __construct(
         private AvailabilityService $availability,
         private PricingCalculator $pricing,
     ) {}
 
-    public function index(CatalogFilterRequest $request): View
+    public function index(CatalogFilterRequest $request): View # 
     {
         return $this->renderCatalog($request);
     }
@@ -104,6 +105,7 @@ class CatalogController extends Controller
     }
 
     private function renderCatalog(CatalogFilterRequest $request, ?Category $selectedCategory = null): View
+    # Validação de filtros utilizados, devolve view do catálogo obtido
     {
         $validated = $request->validated();
 
@@ -115,7 +117,7 @@ class CatalogController extends Controller
         $until = $validated['until'] ?? null;
         $sort = $validated['sort'] ?? null;
 
-        $equipment = EquipmentSearchBuilder::new($this->availability)
+        $equipment = EquipmentSearchBuilder::new($this->availability) # construção de 
             ->search($q)
             ->inCategory($categoryId)
             ->atLocation($locationId)
@@ -123,10 +125,11 @@ class CatalogController extends Controller
             ->sortBy($sort)
             ->paginate(12)
             ->withQueryString();
-
+        # validação por carbon
         $fromDate = $from !== null ? Carbon::parse($from) : null;
         $untilDate = $until !== null ? Carbon::parse($until) : null;
 
+        # verificação de cada equipamento de forma a determinar availability, de acordo com dates de reserva
         $equipmentStatuses = [];
         foreach ($equipment as $unit) {
             if ($fromDate !== null && $untilDate !== null) {

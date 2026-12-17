@@ -11,8 +11,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class AvailabilityService
+# Verificação de disponibilidade de equipamento
 {
-    public function isAvailable(
+    public function isAvailable( # Verificação de disponibilidade perante novo aluguer/extensão pedido
         Equipment $equipment,
         CarbonInterface $from,
         CarbonInterface $until,
@@ -37,6 +38,7 @@ class AvailabilityService
     }
 
     public function unavailablePins(
+        # verificação de equipamento indisponivel de forma a perderem prioridade visual em catalogo inicial
         CarbonInterface $from,
         CarbonInterface $until,
         ?int $ignoreRecordId = null
@@ -76,6 +78,7 @@ class AvailabilityService
     }
 
     public function currentStatus(Equipment $equipment): string
+    # verificação de estado actual do equipamento
     {
         $today = now()->startOfDay();
 

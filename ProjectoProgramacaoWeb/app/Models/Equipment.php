@@ -59,7 +59,7 @@ class Equipment extends Model
         return $this->hasMany(StatusRecord::class, 'pin', 'pin');
     }
 
-    // Relação muitos-para-muitos com alugueres através da tabela equipment_order
+    // Relação many to many com alugueres através da tabela equipment_order
     public function rentals(): BelongsToMany
     {
         return $this->belongsToMany(RentalRecord::class, 'equipment_order', 'pin', 'id_record');

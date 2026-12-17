@@ -13,6 +13,7 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class ClientController extends Controller
+#  classe para lidar sobre ações de listagem e edição de clientes pelos admins (clientes são criados no registo)
 {
     public function index(Request $request, DashboardStats $stats): View
     {
@@ -31,6 +32,7 @@ class ClientController extends Controller
     }
 
     public function show(Request $request, Client $client, DashboardStats $stats): View
+    # devolução de todos os clientes 
     {
         $filter = $request->query('filter', 'all');
         if (! in_array($filter, ['all', 'current'], true)) {
