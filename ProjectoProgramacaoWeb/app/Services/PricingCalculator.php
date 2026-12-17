@@ -12,6 +12,9 @@ use Carbon\CarbonInterface;
 use InvalidArgumentException;
 
 class PricingCalculator
+# cálculo de preço a atribuir perante um aluguer. Faz uso de geolocalização (Geo.php) para verificação
+# de distâncias a nível de preçário
+# Utilização de preços por dia / por distância fixos, não existe um sistema lateral para atribuição de um preçário dinâmico
 {
     public function quote(
         iterable $equipment,
@@ -32,13 +35,13 @@ class PricingCalculator
         $discount = 0.0;
         $delivery = 0.0;
 
-        foreach ($equipment as $unit) {
+        foreach ($equipment as $unit) { # calculo de preço por equipamento pelo intervalo pedido e incluindo preço transporte
             $daily = round((float) ($unit->specification?->time_price ?? 0.0), 2);
             $lineSubtotal = round($days * $daily, 2);
             $lineDiscount = round($lineSubtotal * $discountRate, 2);
 
             $lineDelivery = 0.0;
-            if ($destination !== null && $unit->location !== null) {
+            if ($destination !== null && $unit->location !== null) { # calculo distancia caso não seja buscado pelo cliente
                 $km = Geo::haversineKm(
                     (float) $unit->location->latitude,
                     (float) $unit->location->longitude,
@@ -81,6 +84,8 @@ class PricingCalculator
     }
 
     public function extensionQuote(RentalRecord $rental, CarbonInterface $newUntil): PriceQuote
+    # Cálculo de preço por extensão, com validação perante datas válidas de aluguer
+    # O aluguer é validado antes em ExtensionControler.php antes de chegar a este serviço
     {
         $currentMaxUtc = Carbon::createFromFormat('!Y-m-d', $rental->max_return_date->toDateString(), 'UTC');
         $newUntilUtc = Carbon::createFromFormat('!Y-m-d', $newUntil->toDateString(), 'UTC');

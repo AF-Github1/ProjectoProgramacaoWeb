@@ -8,6 +8,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 class RentalDraft
+# Lida com o instanciamento do aluguer criado
 {
     public Client $client;
 

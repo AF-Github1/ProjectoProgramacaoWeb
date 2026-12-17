@@ -3,6 +3,7 @@
 namespace App\Support;
 
 class PaymentData
+# Lida com o instanciamento dos dados de cartão simulados
 {
     public string $holder;
 
@@ -14,7 +15,7 @@ class PaymentData
 
     public string $method;
 
-    public function __construct(
+    public function __construct( 
         string $holder,
         string $number,
         string $expiry,
@@ -29,6 +30,7 @@ class PaymentData
     }
 
     public function last4(): string
+    # função para guardar os ultimos digitos de pagamento
     {
         $digits = preg_replace('/\D+/', '', $this->number) ?? '';
 

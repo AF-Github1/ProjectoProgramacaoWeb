@@ -3,6 +3,7 @@
 namespace App\Support;
 
 class PriceQuote
+# Lida com o instanciamento do objecto de preço do aluguer criado em PricingCalculator.php
 {
     public int $days;
 
@@ -33,6 +34,7 @@ class PriceQuote
     }
 
     public function toArray(): array
+    # return dos valores do preço de aluguer
     {
         return [
             'days' => $this->days,
