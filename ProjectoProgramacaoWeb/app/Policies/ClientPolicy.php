@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\Client;
 
 class ClientPolicy
+# acesso a clientes, um cliente pode editar-se a si próprio ou ser editado por um admin
 {
     public function view(Client|Admin $user, Client $client): bool
     {

@@ -133,7 +133,7 @@ class RentalController extends Controller
     }
 
     public function destroy(Request $request, RentalRecord $rental): RentalResource
-    # Elimina aluguer
+    # Cancela aluguer
     {
         $user = $request->user();
         Gate::forUser($user)->authorize('cancel', $rental);

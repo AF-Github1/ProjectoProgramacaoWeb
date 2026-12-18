@@ -15,6 +15,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 
 class DashboardStats
+# contem os dados utilizados para com os gráficos na dashboard de clientes / administradores
 {
     private const MONTHS_PT = [
         1 => 'jan',
@@ -32,6 +33,7 @@ class DashboardStats
     ];
 
     private static function paidStatuses(): array
+    # verifica-se só alugueres válidos
     {
         return [
             RentalStatus::Reserved->value,
@@ -41,6 +43,7 @@ class DashboardStats
     }
 
     public function usageByMonth(
+        # agregar total de dias de alugueres por mês, por cliente, para alugueres validos
         ?Client $client = null,
         int $months = 12,
         ?int $categoryId = null,
@@ -115,6 +118,8 @@ class DashboardStats
     }
 
     public function spendByMonth(
+        # agregar gastos por cliente, por mês, para alugueres válidos, que incluêm equipamento descartado a 
+        # a nível de avaliação de histórico
         ?Client $client = null,
         int $months = 12,
         ?int $categoryId = null,
@@ -169,6 +174,7 @@ class DashboardStats
     }
 
     public function averageSpend(?Client $client = null): array
+    # calculo de custos medios para semana, mes, ano
     {
         $paidRentals = $this->paidRentals($client);
 
@@ -235,6 +241,7 @@ class DashboardStats
      * }
      */
     public function statusCounts(?Client $client = null, ?int $categoryId = null): array
+    # 
     {
         $rentals = RentalRecord::query()
             ->when($client !== null, fn ($q) => $q->where('id_user', $client->id_user))

@@ -10,6 +10,6 @@ Artisan::command('inspire', function () {
 
 # app\Console\Commands aplicando-se a ActivateDueRentals.php e ReleaseExpiredTickets.php
 
-# php artisan schedule:run | php artisan rentals:activate-due | hp artisan tickets:release-expired
+# php artisan schedule:run | php artisan rentals:activate-due | php artisan tickets:release-expired
 Schedule::command('rentals:activate-due')->daily()->withoutOverlapping();
 Schedule::command('tickets:release-expired')->daily()->withoutOverlapping();

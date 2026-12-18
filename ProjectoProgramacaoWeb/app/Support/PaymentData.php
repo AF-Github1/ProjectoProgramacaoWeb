@@ -30,7 +30,7 @@ class PaymentData
     }
 
     public function last4(): string
-    # função para guardar os ultimos digitos de pagamento
+    # return dos ultimos digitos de pagamento
     {
         $digits = preg_replace('/\D+/', '', $this->number) ?? '';
 

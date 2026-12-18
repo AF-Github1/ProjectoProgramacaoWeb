@@ -4,7 +4,7 @@ use App\Models\Admin;
 use App\Models\Client;
 
 
-# Users separados em clients e admins de forma a distinguir tipos de utilizador a nível de permissões em rotas para web.php
+# Users separados em clients e admins de forma a distinguir tipos de utilizador a nível de permissões em rotas
 
 return [
 

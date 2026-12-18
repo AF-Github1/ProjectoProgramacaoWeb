@@ -38,7 +38,8 @@ class AvailabilityService
     }
 
     public function unavailablePins(
-        # verificação de equipamento indisponivel de forma a perderem prioridade visual em catalogo inicial
+        # verificação de equipamento alugado de forma a perderem prioridade visual em catalogo inicial, retira
+        # equipamento indisponivel
         CarbonInterface $from,
         CarbonInterface $until,
         ?int $ignoreRecordId = null

@@ -5,11 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Foundation\Auth\User as Authenticatable; # contract auth:client/auth:admin/auth:sanctum
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 class Client extends Authenticatable
+# lida com os clientes, incluindo credenciais e ligando-se a tabelas como orders e worksites a nível de definir 
+# quem os possui
 {
     use HasApiTokens;
     use HasFactory;

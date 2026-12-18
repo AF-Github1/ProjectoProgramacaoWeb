@@ -80,7 +80,7 @@ class RentalBuilder
     }
 
     public function from(CarbonInterface|string $date): self
-    # Verificação por datas, a partir de X data
+    #  guardar intervalo de datas
     {
         $this->from = $date instanceof CarbonInterface ? $date->copy() : Carbon::parse($date);
 
@@ -88,7 +88,7 @@ class RentalBuilder
     }
 
     public function until(CarbonInterface|string $date): self
-    # Verificação por datas, até Y data
+    # guardar intervalo de datas
     {
         $this->until = $date instanceof CarbonInterface ? $date->copy() : Carbon::parse($date);
 

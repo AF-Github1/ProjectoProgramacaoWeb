@@ -20,7 +20,7 @@ class EquipmentSearchBuilder
     private bool $joinedSpecification = false;
 
     public function __construct(?AvailabilityService $availability = null)
-    # Devolução disponibilidade equipamento
+    # Inicialização objecto
     {
         $this->availability = $availability ?? app(AvailabilityService::class);
         $this->query = Equipment::query()
@@ -29,7 +29,7 @@ class EquipmentSearchBuilder
     }
 
     public static function new(?AvailabilityService $availability = null): self
-    # atribuir nova disponibilidade
+    # instanciamento de EquipmentSearchBuilder
     {
         return new self($availability);
     }
@@ -64,7 +64,7 @@ class EquipmentSearchBuilder
     }
 
     public function inCategory(?int $categoryId): self
-    # devolução de categoria de equipamento, se existir
+    # filtro por categoria de equipamento
     {
         if ($categoryId === null) {
             return $this;

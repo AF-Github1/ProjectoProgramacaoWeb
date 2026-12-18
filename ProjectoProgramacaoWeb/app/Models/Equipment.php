@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Equipment extends Model
+# Unidade fisicas existentes, que possuem determinadas especificações e têm um determinado estado
 {
     use HasFactory;
     use SoftDeletes;
@@ -38,7 +39,7 @@ class Equipment extends Model
         'acquired_date' => 'date',
     ];
 
-    // Cada unidade física segue uma especificação técnica
+    # Cada unidade física segue uma especificação técnica
     public function specification(): BelongsTo
     {
         return $this->belongsTo(Specification::class, 'cat_code', 'cat_code');

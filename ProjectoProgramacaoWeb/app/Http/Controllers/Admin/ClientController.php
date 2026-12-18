@@ -32,7 +32,7 @@ class ClientController extends Controller
     }
 
     public function show(Request $request, Client $client, DashboardStats $stats): View
-    # devolução de todos os clientes 
+    # return para um client especifico
     {
         $filter = $request->query('filter', 'all');
         if (! in_array($filter, ['all', 'current'], true)) {

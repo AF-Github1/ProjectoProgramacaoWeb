@@ -8,6 +8,7 @@ use App\Models\Client;
 use App\Models\RentalRecord;
 
 class RentalRecordPolicy
+# politica por aluguer, definindo o que um cliente ou admin pode fazer
 {
     public function view(Client|Admin $user, RentalRecord $rental): bool
     {

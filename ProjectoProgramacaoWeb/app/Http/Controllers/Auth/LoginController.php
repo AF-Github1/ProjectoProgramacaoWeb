@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class LoginController extends Controller
+# Lida com rate limiting e mecanismo de login
 {
     private AdminActionLogger $logger;
 

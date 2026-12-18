@@ -81,7 +81,7 @@ class ExtendRentalCommand implements Command
 
         $quote = $this->pricing->extensionQuote($this->rental, $targetEnd);
 
-        # Criação entidade aluguer
+        # Criação entidade de pedido perante aluguer existente, para suporte tecnico
         $order = Order::create([
             'user' => $this->rental->id_user,
             'technician' => null,

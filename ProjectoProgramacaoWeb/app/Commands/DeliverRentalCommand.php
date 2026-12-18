@@ -8,7 +8,7 @@ use App\Models\RentalRecord;
 
 class DeliverRentalCommand implements Command, DescribesAdminAction
 
-# Encapsulação de pedidos para alugueres reservados
+# Encapsulação de pedidos para registo de entrega ou ativação de aluguer
 {
     public function __construct( 
     

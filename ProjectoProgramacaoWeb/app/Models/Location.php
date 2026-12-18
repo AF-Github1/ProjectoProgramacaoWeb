@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Location extends Model
+# contem os dados de localização incluindo coordenadas e incluindo associação a utilizadores/tecnicos de forma a indicar
+# onde estes estão presentes, ou os locais de trabalho associados aos mesmos.
 {
     use HasFactory;
 

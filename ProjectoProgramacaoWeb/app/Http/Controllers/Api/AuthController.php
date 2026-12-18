@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
+# Atribuição de tokens
 {
     public function __construct(private AdminActionLogger $logger) {}
 

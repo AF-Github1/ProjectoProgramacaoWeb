@@ -12,6 +12,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class WorksiteController extends Controller
+# validação perante locais de trabalho existentes e ações realizadas sobre os meesmos
 {
     public function index(Request $request): View
     {

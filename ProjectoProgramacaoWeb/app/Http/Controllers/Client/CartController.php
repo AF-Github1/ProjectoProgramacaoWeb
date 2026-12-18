@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CartController extends Controller
+# lista equipamento selecionado, adiciona a catalogo, registas as datas, remoção de equipamento da lista
 {
     public function index(CartService $cart): View
     {

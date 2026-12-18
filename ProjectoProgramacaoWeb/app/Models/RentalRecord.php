@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RentalRecord extends Model
+# lida com o registo de alugueres e várias das outras associações de outras tabelas
 {
     use HasFactory;
 

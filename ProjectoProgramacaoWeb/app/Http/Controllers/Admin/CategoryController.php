@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
+# lida com ações perante o inventario em admin perante 
 {
     public function __construct( # Instância de log
         private AdminActionLogger $logger,

@@ -19,6 +19,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class EquipmentController extends Controller
+# Ações perante equipamento, incluindo soft deletes e eliminação permanente
 {
     public function __construct(
         private AdminActionLogger $logger,

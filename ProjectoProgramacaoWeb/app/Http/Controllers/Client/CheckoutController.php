@@ -16,6 +16,8 @@ use Illuminate\View\View;
 use InvalidArgumentException;
 
 class CheckoutController extends Controller
+# Lida com a criação de dados de pagamento para visualização, lida com a definição local de trabalho, conseguindo criar um se necessário
+# redireciona para pagamento
 {
     public function create(Request $request, CartService $cart): View|RedirectResponse
     {

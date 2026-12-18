@@ -29,7 +29,7 @@ class TicketController extends Controller
 
         $cutoff = now()->subDays(Order::CLAIM_TTL_DAYS)->toDateTimeString();
 
-        // Atomic conditional claim avoids TOCTOU race between two admins claiming concurrently.
+        # Evitar de race condition fazendo lock da linha em mySQL
         $updated = Order::query()
             ->whereKey($order->getKey())
             ->where('status', 'pending')
@@ -56,6 +56,7 @@ class TicketController extends Controller
     }
 
     public function releaseOrder(Request $request, Order $order): RedirectResponse
+    # libertação de ticket
     {
         $admin = $request->user('admin');
 
@@ -74,6 +75,7 @@ class TicketController extends Controller
     }
 
     public function resolveOrder(Request $request, Order $order): RedirectResponse
+    # resolução de ticket
     {
         $admin = $request->user('admin');
 
@@ -87,6 +89,7 @@ class TicketController extends Controller
     }
 
     public function claimRental(Request $request, RentalRecord $rental): RedirectResponse
+    # ticket de atraso
     {
         $admin = $request->user('admin');
 
@@ -121,6 +124,7 @@ class TicketController extends Controller
     }
 
     public function releaseRental(Request $request, RentalRecord $rental): RedirectResponse
+    # soltar ticket de atraso
     {
         $admin = $request->user('admin');
 
@@ -139,6 +143,7 @@ class TicketController extends Controller
     }
 
     public function resolveRental(Request $request, RentalRecord $rental): RedirectResponse
+    # resolução de ticket de atraso
     {
         $admin = $request->user('admin');
 

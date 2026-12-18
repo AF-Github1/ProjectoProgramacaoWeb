@@ -6,6 +6,7 @@ use App\Models\Equipment;
 use Illuminate\Database\Eloquent\Collection;
 
 class CartService
+# Registo de PINs e datas em session, eliminação de PINs invalidos
 {
     public const SESSION_KEY = 'cart';
 
@@ -77,7 +78,7 @@ class CartService
             }
         }
 
-        // Prune stale/soft-deleted PINs from session so checkout and badge counts stay consistent.
+        # Prune stale/soft-deleted PINs from session so checkout and badge counts stay consistent.
         if (count($validPins) !== count($pins) && request()->hasSession()) {
             if ($validPins === []) {
                 session()->forget(self::SESSION_KEY);
