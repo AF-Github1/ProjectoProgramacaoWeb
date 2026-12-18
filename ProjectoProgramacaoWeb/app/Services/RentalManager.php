@@ -29,6 +29,7 @@ use Carbon\CarbonInterface;
 use InvalidArgumentException;
 
 class RentalManager
+# Classe para a Facade. Define metodos públicos a serem expostos pela Facade
 {
     public function __construct(
         private CommandInvoker $invoker,

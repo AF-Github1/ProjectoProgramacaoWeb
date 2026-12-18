@@ -12,12 +12,14 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class TicketController extends Controller
+# Ações e validação perante tickets
 {
     public function __construct(
         private AdminActionLogger $logger,
     ) {}
 
     public function claimOrder(Request $request, Order $order): RedirectResponse
+    # Atribuição de ticket a admin
     {
         $admin = $request->user('admin');
 
